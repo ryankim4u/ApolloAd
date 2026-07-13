@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Apollo Ad | 광고 성과부터 소재 생성까지, AI 에이전트 하나로</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50: '#f2f1ff', 100: '#e6e4ff', 200: '#cfc9ff', 300: '#aca1ff',
+            400: '#8f7dff', 500: '#6f56fb', 600: '#4d38ec', 700: '#3f2cc9',
+            800: '#33259e', 900: '#221a66'
+          },
+          ink: { 900: '#0d0e26', 800: '#14163a' }
+        },
+        fontFamily: { sans: ['Pretendard', 'Noto Sans KR', 'sans-serif'] },
+        boxShadow: { soft: '0 20px 60px -20px rgba(77,56,236,0.35)' }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Pretendard', 'Noto Sans KR', sans-serif; }
+  .grad-text { background: linear-gradient(90deg,#4d38ec,#8f7dff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-bg { background: linear-gradient(135deg,#fdf2fb 0%,#eee8ff 45%,#eaf0ff 100%); }
+  .topbar-bg { background: linear-gradient(90deg,#ffd6ef,#c8d2ff,#d6f3ff,#ffd6ef); background-size: 300% 100%; animation: shift 12s ease infinite; }
+  @keyframes shift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  .float-card { box-shadow: 0 20px 45px -15px rgba(20,22,58,0.25); }
+  @keyframes floaty { 0%,100%{ transform: translateY(0px);} 50%{ transform: translateY(-8px);} }
+  .floaty { animation: floaty 5s ease-in-out infinite; }
+  .floaty-slow { animation: floaty 7s ease-in-out infinite; animation-delay: .8s; }
+  .bar { transition: height .6s ease; }
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display:none; }
+</style>
+</head>
+<body class="text-ink-900 antialiased">
+
+<!-- ===================== TOP PROMO BAR ===================== -->
+<div class="topbar-bg text-ink-900 text-sm">
+  <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-center gap-3 text-center">
+    <span class="font-semibold">업계 최초 AI 소재 자동생성 탑재 · 데이터 분석부터 크리에이티브 제작까지 한 번에</span>
+    <a href="#contact" class="inline-flex items-center gap-1 bg-ink-900 text-white text-xs font-semibold px-3 py-1.5 rounded-full hover:bg-brand-700 transition">
+      7일 무료체험 시작하기 →
+    </a>
+  </div>
+</div>
+
+<!-- ===================== NAV ===================== -->
+<header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-slate-100">
+  <nav class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+    <a href="#hero" class="flex items-center gap-2 shrink-0">
+      <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+        <circle cx="15" cy="15" r="13" stroke="#4d38ec" stroke-width="2"/>
+        <ellipse cx="15" cy="15" rx="13" ry="5.5" stroke="#8f7dff" stroke-width="1.6"/>
+        <circle cx="15" cy="15" r="3" fill="#4d38ec"/>
+      </svg>
+      <span class="text-xl font-extrabold tracking-tight">Apollo <span class="text-brand-600">Ad</span></span>
+    </a>
+
+    <div class="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-700">
+      <div class="relative group py-6">
+        <button class="flex items-center gap-1 hover:text-brand-600">솔루션
+          <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path d="M5.5 7.5l4.5 5 4.5-5z"/></svg>
+        </button>
+        <div class="absolute left-0 top-full hidden group-hover:flex flex-col w-60 bg-white rounded-xl shadow-xl border border-slate-100 py-2">
+          <a href="#solution" class="px-4 py-2.5 hover:bg-brand-50 hover:text-brand-600">Apollo MI · 마케팅 인텔리전스</a>
+          <a href="#creative" class="px-4 py-2.5 hover:bg-brand-50 hover:text-brand-600">AdGen AI · 소재 자동생성</a>
+          <a href="#" class="px-4 py-2.5 hover:bg-brand-50 hover:text-brand-600">Data Stream</a>
+          <a href="#" class="px-4 py-2.5 hover:bg-brand-50 hover:text-brand-600">AdLaunch</a>
+        </div>
+      </div>
+      <a href="#agency" class="hover:text-brand-600">대행 서비스</a>
+      <a href="#pricing" class="hover:text-brand-600">가격 안내</a>
+      <a href="#" class="hover:text-brand-600">대시보드 템플릿</a>
+      <div class="relative group py-6">
+        <button class="flex items-center gap-1 hover:text-brand-600">자료
+          <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path d="M5.5 7.5l4.5 5 4.5-5z"/></svg>
+        </button>
+        <div class="absolute left-0 top-full hidden group-hover:flex flex-col w-52 bg-white rounded-xl shadow-xl border border-slate-100 py-2">
+          <a href="#" class="px-4 py-2.5 hover:bg-brand-50 hover:text-brand-600">고객 사례</a>
+          <a href="#" class="px-4 py-2.5 hover:bg-brand-50 hover:text-brand-600">블로그</a>
+          <a href="#" class="px-4 py-2.5 hover:bg-brand-50 hover:text-brand-600">가이드북</a>
+          <a href="#" class="px-4 py-2.5 hover:bg-brand-50 hover:text-brand-600">FAQ</a>
+        </div>
+      </div>
+      <div class="relative group py-6">
+        <button class="flex items-center gap-1 hover:text-brand-600">Apollo Ad
+          <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path d="M5.5 7.5l4.5 5 4.5-5z"/></svg>
+        </button>
+        <div class="absolute right-0 top-full hidden group-hover:flex flex-col w-52 bg-white rounded-xl shadow-xl border border-slate-100 py-2">
+          <a href="#" class="px-4 py-2.5 hover:bg-brand-50 hover:text-brand-600">회사 소개</a>
+          <a href="#" class="px-4 py-2.5 hover:bg-brand-50 hover:text-brand-600">채용</a>
+          <a href="#" class="px-4 py-2.5 hover:bg-brand-50 hover:text-brand-600">보안 및 규정 준수</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <div class="hidden md:flex items-center gap-1 text-sm text-slate-500 font-medium">
+        <button class="px-1 text-ink-900">KR</button><span>|</span><button class="px-1 hover:text-brand-600">EN</button>
+      </div>
+      <div id="navAuthArea" class="hidden sm:flex items-center gap-2">
+        <a href="/login.html" class="text-sm font-semibold border border-slate-300 rounded-lg px-4 py-2 hover:border-brand-500 hover:text-brand-600 transition">로그인</a>
+      </div>
+      <a href="#contact" class="text-sm font-semibold bg-brand-600 text-white rounded-lg px-4 py-2 hover:bg-brand-700 transition">문의하기</a>
+      <button id="menuBtn" class="lg:hidden p-2 rounded-lg border border-slate-200">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-100 px-4 py-3 flex flex-col gap-3 text-sm font-medium text-slate-700 bg-white">
+    <a href="#solution">솔루션</a>
+    <a href="#creative">AI 소재 생성</a>
+    <a href="#agency">대행 서비스</a>
+    <a href="#pricing">가격 안내</a>
+    <a href="#contact">문의하기</a>
+    <a href="/login.html">로그인</a>
+  </div>
+</header>
+
+<!-- ===================== 1. HERO (0001) ===================== -->
+<section id="hero" class="hero-bg overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 pt-16 pb-28 lg:pt-24 lg:pb-40 grid lg:grid-cols-2 gap-16 items-center">
+    <div>
+      <p class="inline-block text-xs font-bold tracking-wide text-brand-700 bg-brand-100 rounded-full px-3 py-1 mb-5">AI 마케팅 에이전트</p>
+      <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+        한 눈에 정리되는 광고성과<br/>
+        한 번에 끝나는 리포트<br/>
+        <span class="grad-text">그리고, 다음 소재까지</span>
+      </h1>
+      <p class="mt-6 text-slate-600 text-base leading-relaxed">
+        우리 회사의 핵심 지표와 인사이트를 한 곳에.<br/>
+        데이터 뒤에 숨은 인사이트는 물론, 다음에 실행할 소재까지<br/>
+        AI 에이전트 <b>Apollo Ad</b>가 한 번에 정리하고 만들어드립니다.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#contact" class="bg-brand-600 text-white font-semibold px-6 py-3.5 rounded-xl shadow-soft hover:bg-brand-700 transition">도입 문의하기</a>
+        <a href="#creative" class="border border-slate-300 font-semibold px-6 py-3.5 rounded-xl hover:border-brand-500 hover:text-brand-600 transition">AI 소재 생성 보기</a>
+      </div>
+      <div class="mt-10 flex items-center gap-6 text-xs text-slate-500 font-medium">
+        <span>기술신용평가 TI-1 등급</span>
+        <span class="w-1 h-1 rounded-full bg-slate-300"></span>
+        <span>연동 채널 40+</span>
+        <span class="w-1 h-1 rounded-full bg-slate-300"></span>
+        <span>일 처리 데이터 1억+ 행</span>
+      </div>
+    </div>
+
+    <div class="relative">
+      <div class="relative bg-white rounded-3xl shadow-soft border border-white p-6 lg:mr-10">
+        <p class="text-lg font-bold flex items-center gap-1">안녕하세요<span class="text-brand-500">✦</span></p>
+        <p class="text-slate-500 text-sm mt-1">대시보드를 만들고 싶으신가요?</p>
+        <div class="mt-4 border border-brand-200 rounded-xl p-3 bg-brand-50/40">
+          <p class="text-sm text-slate-400">어떤 대시보드를 만들어드릴까요?</p>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 bg-brand-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">✦ 대시보드 생성 ›</span>
+            <svg class="w-5 h-5 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg>
+          </div>
+        </div>
+        <p class="mt-5 text-xs font-semibold text-slate-400">Suggestions on what to ask Our AI</p>
+        <div class="mt-2 flex flex-col gap-2 text-sm">
+          <div class="flex items-center justify-between px-3 py-2.5 rounded-lg border border-slate-100 hover:border-brand-200">
+            <span class="text-slate-600">월별 매출 실적 대시보드를 만들어줘.</span>
+            <span class="text-brand-400">›</span>
+          </div>
+          <div class="flex items-center justify-between px-3 py-2.5 rounded-lg border border-slate-100 hover:border-brand-200">
+            <span class="text-slate-600">매체별 성과 분석 대시보드를 만들어줘.</span>
+            <span class="text-brand-400">›</span>
+          </div>
+          <div class="flex items-center justify-between px-3 py-2.5 rounded-lg border border-slate-100 hover:border-brand-200">
+            <span class="text-slate-600">이번 주 추천 소재 3가지 만들어줘.</span>
+            <span class="text-brand-400">›</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- floating card: AI agent bubble -->
+      <div class="hidden lg:block absolute -top-8 right-0 w-64 bg-white rounded-2xl float-card p-4 floaty">
+        <p class="text-xs font-bold flex items-center gap-1">AI 에이전트 <span class="text-brand-500">✦</span></p>
+        <p class="mt-2 text-xs text-brand-700 bg-brand-50 rounded-lg px-2.5 py-1.5 inline-block">월 별 매출 추이를 분석해줘.</p>
+      </div>
+
+      <!-- floating card: chart -->
+      <div class="hidden lg:block absolute top-40 -right-10 w-60 bg-white rounded-2xl float-card p-4 floaty-slow">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span>데이터 시각화 ✎</span>
+          <span class="text-slate-300">⤓ +</span>
+        </div>
+        <div class="mt-3 flex items-end gap-1.5 h-16">
+          <div class="bar w-3 bg-brand-200 rounded" style="height:45%"></div>
+          <div class="bar w-3 bg-brand-300 rounded" style="height:70%"></div>
+          <div class="bar w-3 bg-brand-400 rounded" style="height:55%"></div>
+          <div class="bar w-3 bg-brand-500 rounded" style="height:85%"></div>
+          <div class="bar w-3 bg-brand-300 rounded" style="height:60%"></div>
+          <div class="bar w-3 bg-brand-600 rounded" style="height:95%"></div>
+        </div>
+        <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>광고비</span><span>ROAS</span></div>
+      </div>
+
+      <!-- floating card: 성과분석 -->
+      <div class="hidden lg:block absolute -bottom-10 left-4 w-64 bg-white rounded-2xl float-card p-4 floaty">
+        <p class="text-xs font-bold">성과분석 ✎</p>
+        <p class="text-[11px] text-slate-400 mt-1">주요지표</p>
+        <div class="flex gap-1.5 mt-1">
+          <span class="text-[10px] bg-slate-100 rounded-full px-2 py-0.5">· CTR</span>
+          <span class="text-[10px] bg-slate-100 rounded-full px-2 py-0.5">· CPC</span>
+          <span class="text-[10px] bg-slate-100 rounded-full px-2 py-0.5">· Impressions</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">- 캠페인 평균 CPC ₩4,520 (-15%)<br/>- CTR 4.8% 증가</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. AI 인사이트 에이전트 (0002) ===================== -->
+<section id="solution" class="bg-white">
+  <div class="max-w-7xl mx-auto px-4 py-24 grid lg:grid-cols-2 gap-16 items-center">
+    <div class="order-2 lg:order-1 relative">
+      <div class="bg-white border border-slate-100 rounded-3xl float-card p-5">
+        <p class="text-sm font-bold flex items-center gap-1">인사이트 생성 ✎</p>
+        <div class="mt-3 flex gap-2 text-xs font-semibold">
+          <span class="bg-ink-900 text-white rounded-md px-3 py-1.5">Overview</span>
+          <span class="text-slate-400 px-1 py-1.5">Analyze</span>
+          <span class="text-slate-400 px-1 py-1.5">Optimize</span>
+          <span class="text-slate-400 px-1 py-1.5">Recommendations</span>
+        </div>
+        <p class="mt-3 text-sm text-slate-500 bg-slate-50 rounded-xl p-3 leading-relaxed">
+          전월 대비 광고 데이터를 분석해<br/>클릭율, 전환율과 같은 주요 지표를 요약합니다.
+        </p>
+        <div class="mt-4 grid sm:grid-cols-2 gap-3">
+          <div class="rounded-xl border border-slate-100 p-3">
+            <p class="text-xs font-bold">성과분석 ✎</p>
+            <p class="text-[11px] text-slate-400 mt-1">주요지표</p>
+            <div class="flex gap-1 mt-1 flex-wrap">
+              <span class="text-[10px] bg-slate-100 rounded-full px-2 py-0.5">· CTR</span>
+              <span class="text-[10px] bg-slate-100 rounded-full px-2 py-0.5">· CPC</span>
+              <span class="text-[10px] bg-slate-100 rounded-full px-2 py-0.5">· Impressions</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">- 캠페인 평균 CPC ₩4,520 (-15%)<br/>- CTR +4.8%</p>
+          </div>
+          <div class="rounded-xl border border-brand-100 bg-brand-50/50 p-3">
+            <p class="text-xs font-bold">액션아이템 ✎</p>
+            <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">
+              <b class="text-ink-900">캠페인 예산 조정:</b><br/>
+              CTR이 낮은 캠페인(g_brand03)을 Off하고<br/>
+              상위 캠페인(g_brand01)에 예산을 높이세요.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="order-1 lg:order-2">
+      <p class="inline-block text-xs font-bold tracking-wide text-brand-700 bg-brand-100 rounded-full px-3 py-1 mb-5">AI 인사이트 에이전트</p>
+      <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight tracking-tight">
+        복잡한 광고 데이터는 이제 AI에게<br/>전략적 판단만이 당신의 몫입니다.
+      </h2>
+      <p class="mt-6 text-slate-600 leading-relaxed">
+        어떤 소재가 반응이 좋은지, 어떤 캠페인이 비효율적인지<br/>
+        AI가 데이터를 분석해 인사이트를 알려줍니다.
+      </p>
+      <ul class="mt-6 space-y-2.5 text-sm text-slate-600">
+        <li class="flex gap-2"><span class="text-brand-600 font-bold">✓</span>40여개 채널 데이터를 자동 연동 · 정제</li>
+        <li class="flex gap-2"><span class="text-brand-600 font-bold">✓</span>이상 지표 실시간 감지 및 알림</li>
+        <li class="flex gap-2"><span class="text-brand-600 font-bold">✓</span>사람이 읽는 언어로 요약된 리포트 자동 발송</li>
+      </ul>
+      <a href="#contact" class="mt-8 inline-block bg-brand-600 text-white font-semibold px-6 py-3.5 rounded-xl shadow-soft hover:bg-brand-700 transition">도입 문의하기</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. NEW FEATURE: AI 소재 자동생성 ===================== -->
+<section id="creative" class="bg-gradient-to-b from-slate-50 to-white">
+  <div class="max-w-7xl mx-auto px-4 py-24 grid lg:grid-cols-2 gap-16 items-center">
+    <div>
+      <p class="inline-block text-xs font-bold tracking-wide text-brand-700 bg-brand-100 rounded-full px-3 py-1 mb-5">NEW · AdGen AI</p>
+      <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight tracking-tight">
+        이제, 소재 제작까지<br/><span class="grad-text">AI 크리에이티브 스튜디오</span>가 끝냅니다.
+      </h2>
+      <p class="mt-6 text-slate-600 leading-relaxed">
+        타겟, 톤앤매너, 캠페인 목표만 입력하면 AI가 카피·이미지·숏폼 영상까지<br/>
+        자동으로 생성하고, 성과 예측 점수로 최적 소재를 추천합니다.
+      </p>
+      <ul class="mt-6 space-y-3 text-sm text-slate-600">
+        <li class="flex gap-3"><span class="mt-0.5 text-brand-600 font-bold">✓</span>브랜드 톤앤매너를 학습한 AI 카피라이팅</li>
+        <li class="flex gap-3"><span class="mt-0.5 text-brand-600 font-bold">✓</span>원본 하나에서 수십 개 이미지·영상 배리에이션 자동 생성</li>
+        <li class="flex gap-3"><span class="mt-0.5 text-brand-600 font-bold">✓</span>생성 즉시 CTR·전환 예측 스코어로 A/B 테스트 우선순위 추천</li>
+        <li class="flex gap-3"><span class="mt-0.5 text-brand-600 font-bold">✓</span>승인된 소재는 연동된 매체에 바로 자동 배포</li>
+      </ul>
+      <a href="#contact" class="mt-8 inline-block bg-brand-600 text-white font-semibold px-6 py-3.5 rounded-xl shadow-soft hover:bg-brand-700 transition">소재 생성 AI 체험하기</a>
+    </div>
+
+    <div class="bg-white border border-slate-100 rounded-3xl float-card p-5">
+      <p class="text-sm font-bold flex items-center gap-1">소재 생성 ✎</p>
+      <div class="mt-3 border border-brand-200 rounded-xl p-3 bg-brand-50/40 text-sm text-slate-500">
+        여름 세일 프로모션 소재를 만들어줘.
+      </div>
+      <div class="mt-4 flex items-center justify-between">
+        <p class="text-xs font-semibold text-slate-400">AI 생성 결과 · 4종</p>
+        <button id="regenBtn" class="text-xs font-semibold text-brand-600 hover:text-brand-700">↻ 다시 생성</button>
+      </div>
+      <div id="creativeGrid" class="mt-2 grid grid-cols-2 gap-3">
+        <div class="creative-card relative rounded-xl overflow-hidden border border-slate-100">
+          <div class="h-24 bg-gradient-to-br from-brand-300 to-brand-500"></div>
+          <div class="p-2 flex items-center justify-between">
+            <span class="text-[11px] font-semibold">시안 A</span>
+            <span class="score text-[11px] font-bold text-brand-600">CTR 4.2%</span>
+          </div>
+        </div>
+        <div class="creative-card relative rounded-xl overflow-hidden border-2 border-brand-500">
+          <div class="h-24 bg-gradient-to-br from-pink-300 to-brand-400"></div>
+          <div class="p-2 flex items-center justify-between">
+            <span class="text-[11px] font-semibold">시안 B <span class="ml-1 text-[9px] bg-brand-600 text-white px-1.5 py-0.5 rounded-full">BEST</span></span>
+            <span class="score text-[11px] font-bold text-brand-600">CTR 6.7%</span>
+          </div>
+        </div>
+        <div class="creative-card relative rounded-xl overflow-hidden border border-slate-100">
+          <div class="h-24 bg-gradient-to-br from-sky-300 to-brand-400"></div>
+          <div class="p-2 flex items-center justify-between">
+            <span class="text-[11px] font-semibold">시안 C</span>
+            <span class="score text-[11px] font-bold text-brand-600">CTR 3.5%</span>
+          </div>
+        </div>
+        <div class="creative-card relative rounded-xl overflow-hidden border border-slate-100">
+          <div class="h-24 bg-gradient-to-br from-amber-200 to-pink-400"></div>
+          <div class="p-2 flex items-center justify-between">
+            <span class="text-[11px] font-semibold">시안 D</span>
+            <span class="score text-[11px] font-bold text-brand-600">CTR 5.1%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. CONTACT (0003) ===================== -->
+<section id="contact" class="bg-gradient-to-br from-brand-700 to-brand-900 text-white">
+  <div class="max-w-7xl mx-auto px-4 py-24 grid lg:grid-cols-2 gap-16 items-start">
+    <div>
+      <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight">솔루션 체험 상담 안내</h2>
+      <p class="mt-6 text-brand-100 leading-relaxed">
+        Apollo Ad는 설명보다 '직접 써보는 경험'이<br/>중요하다고 믿습니다.
+      </p>
+      <p class="mt-4 text-brand-100 leading-relaxed">
+        그래서 상담 후, 실제 광고 계정 기준으로<br/>
+        데이터 연결부터 인사이트 확인, 소재 생성까지<br/>
+        7일간 무료로 경험할 수 있도록 제공합니다.
+      </p>
+      <p class="mt-4 text-brand-100 leading-relaxed">
+        지금 당장 도입을 결정할 필요는 없습니다.<br/>
+        먼저, 우리 광고 계정 기준으로<br/>
+        어떤 인사이트와 소재가 나오는지 확인해보세요.
+      </p>
+
+      <div class="mt-10 bg-brand-600/40 border border-white/10 rounded-2xl p-6">
+        <p class="font-bold">마케팅 인텔리전스 솔루션</p>
+        <p class="mt-2 text-sm text-brand-100 leading-relaxed">
+          광고뿐만 아니라 앱/웹, 커머스까지 다양한 마케팅 데이터를<br/>
+          하나의 대시보드에 모아서 관리 및 분석할 수 있는 솔루션입니다.
+        </p>
+      </div>
+    </div>
+
+    <form id="contactForm" class="bg-white text-ink-900 rounded-3xl shadow-soft p-7" onsubmit="return handleSubmit(event)">
+      <p class="font-bold mb-5">필수 정보만 간단히 입력하시면 안내 연락을 드립니다.</p>
+
+      <p class="text-sm font-semibold mb-2">문의 유형 선택 <span class="text-rose-500">*</span></p>
+      <div class="flex flex-col gap-2 mb-5 text-sm">
+        <label class="flex items-center gap-2"><input type="radio" name="inquiryType" value="mi" checked class="accent-brand-600">마케팅 인텔리전스 &amp; AI 에이전트 솔루션</label>
+        <label class="flex items-center gap-2"><input type="radio" name="inquiryType" value="partnership" class="accent-brand-600">제휴 문의</label>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="text-sm font-semibold">이름<span class="text-rose-500">*</span></label>
+          <input required name="firstName" placeholder="길동" class="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"/>
+        </div>
+        <div>
+          <label class="text-sm font-semibold">성<span class="text-rose-500">*</span></label>
+          <input required name="lastName" placeholder="홍" class="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"/>
+        </div>
+        <div>
+          <label class="text-sm font-semibold">회사 이메일 주소<span class="text-rose-500">*</span></label>
+          <input required type="email" name="email" placeholder="example@company.com" class="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"/>
+        </div>
+        <div>
+          <label class="text-sm font-semibold">핸드폰 번호<span class="text-rose-500">*</span></label>
+          <input required name="phone" placeholder="010-0000-0000" class="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"/>
+        </div>
+        <div>
+          <label class="text-sm font-semibold">회사명 / 서비스명<span class="text-rose-500">*</span></label>
+          <input required name="company" placeholder="회사명을 입력해주세요" class="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"/>
+        </div>
+        <div>
+          <label class="text-sm font-semibold">직책 및 직급<span class="text-rose-500">*</span></label>
+          <input required name="position" placeholder="직책을 입력해주세요" class="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"/>
+        </div>
+        <div>
+          <label class="text-sm font-semibold">월 평균 광고 집행 예산<span class="text-rose-500">*</span></label>
+          <select required name="budget" class="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500">
+            <option>3천만원 이하</option>
+            <option>3천만원 ~ 1억원</option>
+            <option>1억원 ~ 5억원</option>
+            <option>5억원 이상</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm font-semibold">Apollo Ad를 어떻게 알게 되셨나요?<span class="text-rose-500">*</span></label>
+          <select required name="referral" class="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500">
+            <option value="">인지 경로를 알려주세요.</option>
+            <option>검색 엔진</option>
+            <option>지인 추천</option>
+            <option>SNS 광고</option>
+            <option>기타</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt-4">
+        <label class="text-sm font-semibold">Apollo Ad 솔루션 도입 목적을 알려주세요.<span class="text-rose-500">*</span></label>
+        <textarea required name="purpose" rows="3" placeholder="도입 목적을 간단히 적어주세요." class="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"></textarea>
+      </div>
+
+      <button type="submit" class="mt-6 w-full bg-brand-600 text-white font-semibold py-3.5 rounded-xl hover:bg-brand-700 transition">상담 신청하기</button>
+      <p id="contactStatus" class="mt-3 text-sm text-center"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ===================== 5. FOOTER (0004) ===================== -->
+<footer id="agency" class="bg-ink-900 text-slate-300">
+  <div class="max-w-7xl mx-auto px-4 py-16 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-8 text-sm">
+    <div>
+      <p class="text-white font-bold mb-4">솔루션</p>
+      <ul class="space-y-2.5">
+        <li><a href="#solution" class="hover:text-white">Apollo MI</a></li>
+        <li><a href="#" class="hover:text-white">Data Stream</a></li>
+        <li><a href="#" class="hover:text-white">AdLaunch</a></li>
+        <li><a href="#creative" class="hover:text-white">AdGen AI</a></li>
+        <li><a href="#" class="hover:text-white">연결 가능한 데이터 소스</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="text-white font-bold mb-4">회사 규모</p>
+      <ul class="space-y-2.5">
+        <li><a href="#" class="hover:text-white">이커머스</a></li>
+        <li><a href="#" class="hover:text-white">에이전시</a></li>
+        <li><a href="#" class="hover:text-white">소규모 기업</a></li>
+        <li><a href="#" class="hover:text-white">엔터프라이즈</a></li>
+      </ul>
+    </div>
+    <div id="pricing">
+      <p class="text-white font-bold mb-4">대행 서비스</p>
+      <ul class="space-y-2.5">
+        <li><a href="#" class="hover:text-white">맞춤 대행</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="text-white font-bold mb-4">가격 안내</p>
+      <ul class="space-y-2.5">
+        <li><a href="#" class="hover:text-white">가격 안내</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="text-white font-bold mb-4">자료</p>
+      <ul class="space-y-2.5">
+        <li><a href="#" class="hover:text-white">대시보드 템플릿</a></li>
+        <li><a href="#" class="hover:text-white">고객 사례</a></li>
+        <li><a href="#" class="hover:text-white">블로그</a></li>
+        <li><a href="#" class="hover:text-white">용어집</a></li>
+        <li><a href="#" class="hover:text-white">유사 솔루션 비교</a></li>
+        <li><a href="#" class="hover:text-white">가이드북</a></li>
+        <li><a href="#" class="hover:text-white">뉴스레터 아카이브</a></li>
+        <li><a href="#" class="hover:text-white">FAQ</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="text-white font-bold mb-4">Apollo Ad</p>
+      <ul class="space-y-2.5">
+        <li><a href="#" class="hover:text-white">회사 소개</a></li>
+        <li><a href="#" class="hover:text-white">채용</a></li>
+        <li><a href="#" class="hover:text-white">파트너 프로그램</a></li>
+        <li><a href="#" class="hover:text-white">보안 및 규정 준수</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="text-white font-bold mb-4">도입 문의</p>
+      <a href="#contact" class="inline-block bg-brand-600 text-white text-xs font-semibold px-4 py-2.5 rounded-lg hover:bg-brand-700 transition">상담 신청하기</a>
+    </div>
+  </div>
+  <div class="border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <span>© 2026 Apollo Ad. All rights reserved.</span>
+      <div class="flex gap-4"><a href="#" class="hover:text-slate-300">이용약관</a><a href="#" class="hover:text-slate-300">개인정보처리방침</a></div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===================== CHAT WIDGET ===================== -->
+<div id="chatBubble" class="fixed bottom-24 right-6 z-50 hidden w-64 bg-white rounded-2xl shadow-2xl border border-slate-100 p-4">
+  <button onclick="toggleChat()" class="absolute top-3 right-3 text-slate-400 hover:text-slate-600">✕</button>
+  <div class="flex items-center gap-2 mb-1">
+    <svg width="22" height="22" viewBox="0 0 30 30" fill="none">
+      <circle cx="15" cy="15" r="13" stroke="#4d38ec" stroke-width="2"/>
+      <ellipse cx="15" cy="15" rx="13" ry="5.5" stroke="#8f7dff" stroke-width="1.6"/>
+      <circle cx="15" cy="15" r="3" fill="#4d38ec"/>
+    </svg>
+  </div>
+  <p class="text-sm text-slate-600 leading-relaxed">안녕하세요, 글로벌 AI 애드테크 기업<br/><b class="text-ink-900">Apollo Ad</b> 입니다.</p>
+</div>
+<button onclick="toggleChat()" class="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-brand-600 text-white shadow-soft flex items-center justify-center hover:bg-brand-700 transition">
+  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+</button>
+
+<script>
+  document.getElementById('menuBtn').addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.toggle('hidden');
+  });
+
+  let chatOpen = false;
+  function toggleChat() {
+    chatOpen = !chatOpen;
+    document.getElementById('chatBubble').classList.toggle('hidden', !chatOpen);
+  }
+  setTimeout(() => { chatOpen = true; document.getElementById('chatBubble').classList.remove('hidden'); }, 800);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const statusEl = document.getElementById('contactStatus');
+    const btn = form.querySelector('button[type="submit"]');
+    const payload = Object.fromEntries(new FormData(form).entries());
+
+    btn.disabled = true;
+    btn.textContent = '전송 중...';
+    statusEl.textContent = '';
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || '문의 접수에 실패했습니다.');
+      statusEl.className = 'mt-3 text-sm text-center text-emerald-600 font-semibold';
+      statusEl.textContent = '상담 신청이 접수되었습니다. 담당자가 곧 연락드리겠습니다.';
+      form.reset();
+    } catch (err) {
+      statusEl.className = 'mt-3 text-sm text-center text-rose-600 font-semibold';
+      statusEl.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '상담 신청하기';
+    }
+    return false;
+  }
+
+  async function loadAuthState() {
+    try {
+      const res = await fetch('/api/me');
+      if (!res.ok) return;
+      const user = await res.json();
+      const area = document.getElementById('navAuthArea');
+      area.innerHTML =
+        '<span class="text-sm text-slate-600">' + user.name + '님</span>' +
+        '<button id="logoutBtn" class="text-sm font-semibold border border-slate-300 rounded-lg px-4 py-2 hover:border-brand-500 hover:text-brand-600 transition">로그아웃</button>';
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        await fetch('/api/logout', { method: 'POST' });
+        window.location.reload();
+      });
+    } catch (err) {}
+  }
+  loadAuthState();
+
+  const scores = [
+    ['4.2%','5.8%','3.9%','6.1%'],
+    ['5.5%','3.7%','6.9%','4.4%'],
+    ['3.3%','7.2%','4.8%','5.0%']
+  ];
+  let scoreIdx = 0;
+  document.getElementById('regenBtn').addEventListener('click', () => {
+    scoreIdx = (scoreIdx + 1) % scores.length;
+    const cards = document.querySelectorAll('#creativeGrid .creative-card');
+    const vals = scores[scoreIdx];
+    let bestI = 0, best = -1;
+    vals.forEach((v, i) => { const n = parseFloat(v); if (n > best) { best = n; bestI = i; } });
+    cards.forEach((card, i) => {
+      card.querySelector('.score').textContent = 'CTR ' + vals[i];
+      card.classList.toggle('border-2', i === bestI);
+      card.classList.toggle('border-brand-500', i === bestI);
+      card.classList.toggle('border', i !== bestI);
+      card.classList.toggle('border-slate-100', i !== bestI);
+      const label = card.querySelector('.text-\\[11px\\].font-semibold');
+      const baseLabel = label.textContent.split(' ')[0] + ' ' + label.textContent.split(' ')[1];
+      label.innerHTML = baseLabel + (i === bestI ? ' <span class="ml-1 text-[9px] bg-brand-600 text-white px-1.5 py-0.5 rounded-full">BEST</span>' : '');
+    });
+  });
+</script>
+</body>
+</html>

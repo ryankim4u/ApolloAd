@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>캠페인 만들기 | Apollo Ad</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50: '#f2f1ff', 100: '#e6e4ff', 200: '#cfc9ff', 300: '#aca1ff',
+            400: '#8f7dff', 500: '#6f56fb', 600: '#4d38ec', 700: '#3f2cc9',
+            800: '#33259e', 900: '#221a66'
+          },
+          ink: { 900: '#0d0e26' }
+        },
+        fontFamily: { sans: ['Pretendard', 'Noto Sans KR', 'sans-serif'] }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Pretendard', 'Noto Sans KR', sans-serif; }
+  .toggle-tile.active { border-color: #4d38ec; background: #f2f1ff; color: #4d38ec; }
+  .icon-btn.active { background: #4d38ec; color: white; border-color: #4d38ec; }
+  .tag-chip { display: inline-flex; align-items: center; gap: 4px; background: #f2f1ff; color: #3f2cc9; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; }
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+</style>
+</head>
+<body class="text-ink-900 antialiased bg-slate-50 min-h-screen">
+
+<!-- ===================== TOP BAR ===================== -->
+<header class="sticky top-0 z-40 bg-white border-b border-slate-100">
+  <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <span id="campaignNameDisplay" class="font-bold text-lg cursor-pointer"></span>
+      <button id="editNameBtn" class="text-slate-400 hover:text-brand-600">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="/insights.html" class="text-sm font-semibold text-slate-500 hover:text-brand-600">성과 리포트</a>
+      <a href="/dashboard.html" class="flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-brand-600">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        대시보드로 가기
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-5xl mx-auto px-6 py-10">
+
+  <!-- ===================== STEPPER ===================== -->
+  <div class="flex items-center mb-12" id="stepper"></div>
+
+  <!-- ===================== STEP 1: 광고 ===================== -->
+  <section id="step1" class="step-panel">
+    <h2 class="text-xl font-extrabold mb-1">광고를 게재할 플랫폼을 선택하세요</h2>
+    <p class="text-sm text-slate-500 mb-5">선택한 플랫폼은 다음 단계인 일정 및 예산에서 예산을 배분할 수 있습니다.</p>
+    <div id="platformGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8"></div>
+
+    <div class="grid sm:grid-cols-2 gap-5 mb-5">
+      <div>
+        <label class="text-sm font-semibold">광고 제목<span class="text-rose-500">*</span></label>
+        <input id="adTitle" placeholder="예: 고빅_바지구매시 저지5만원" class="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"/>
+      </div>
+      <div>
+        <label class="text-sm font-semibold">랜딩 페이지 URL</label>
+        <input id="landingUrl" placeholder="https://example.com" class="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"/>
+      </div>
+    </div>
+    <div class="mb-8">
+      <label class="text-sm font-semibold">광고 설명</label>
+      <textarea id="adDescription" rows="3" placeholder="소비자에게 전달하고 싶은 메시지를 입력해주세요." class="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"></textarea>
+    </div>
+
+    <div class="bg-white border border-slate-100 rounded-2xl p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-bold">광고 소재</p>
+        <button id="generateCreativeBtn" class="text-xs font-semibold text-brand-600 hover:text-brand-700">✦ AI로 소재 생성</button>
+      </div>
+      <div id="creativeGrid" class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    </div>
+  </section>
+
+  <!-- ===================== STEP 2: 타겟 고객 ===================== -->
+  <section id="step2" class="step-panel">
+    <div class="grid sm:grid-cols-2 gap-5">
+
+      <div class="bg-white border border-slate-100 rounded-2xl p-5">
+        <p class="text-sm font-bold flex items-center gap-1.5">웹사이트 트래커 <span class="text-slate-300 text-xs">ⓘ</span></p>
+        <p class="text-xs text-brand-600 mt-2 font-medium">캠페인 성과 극대화를 위해 권장 드립니다.</p>
+        <p class="text-xs text-slate-500 mt-1 leading-relaxed">연결 시 웹사이트 방문자 리타겟팅 및 전환 목표 최적화가 이어집니다.</p>
+        <button class="mt-4 w-full border border-slate-200 rounded-lg py-2.5 text-sm font-semibold hover:bg-slate-50 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+          픽셀 공유
+        </button>
+      </div>
+
+      <div class="bg-white border border-slate-100 rounded-2xl p-5">
+        <p class="text-sm font-bold flex items-center gap-1.5">캠페인 목표 <span class="text-slate-300 text-xs">ⓘ</span></p>
+        <div id="goalOptions" class="mt-5 flex justify-center gap-8"></div>
+      </div>
+
+      <div class="bg-white border border-slate-100 rounded-2xl p-5">
+        <p class="text-sm font-bold">관심사 &amp; 리타겟팅 &amp; 유사타겟팅</p>
+        <div class="mt-3 flex flex-col gap-2.5 text-sm text-slate-600">
+          <label class="flex items-center gap-2"><input type="checkbox" id="retargetVisitors" checked class="accent-brand-600 w-4 h-4">웹사이트 방문자를 리타겟팅합니다.</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="retargetLookalike" checked class="accent-brand-600 w-4 h-4">유사 고객군을 타겟합니다.</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="retargetInterestGroups" checked class="accent-brand-600 w-4 h-4">관심사 그룹 고객군을 타겟합니다.</label>
+        </div>
+        <button class="mt-3 text-xs font-semibold text-slate-400 hover:text-brand-600">세부 설정 ⌄</button>
+      </div>
+
+      <div class="bg-white border border-slate-100 rounded-2xl p-5">
+        <p class="text-sm font-bold">타겟 성별</p>
+        <div id="genderOptions" class="mt-5 flex justify-center gap-10"></div>
+      </div>
+
+      <div class="bg-white border border-slate-100 rounded-2xl p-5">
+        <p class="text-sm font-bold">타겟 지역</p>
+        <div id="regionTags" class="mt-3 flex flex-wrap gap-2"></div>
+        <input id="regionInput" placeholder="+ 국가 검색 후 Enter" class="mt-3 w-full border-b border-slate-200 text-sm py-1.5 focus:outline-none focus:border-brand-500"/>
+        <div class="mt-3 flex justify-between text-xs font-semibold text-slate-400">
+          <button id="clearRegions" class="hover:text-rose-500">🗑 모두 삭제</button>
+          <button class="hover:text-brand-600">제외 지역 설정 ⌄</button>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-100 rounded-2xl p-5">
+        <p class="text-sm font-bold">타겟 고객의 관심사</p>
+        <p class="text-xs text-slate-500 mt-1">광고주님의 고객은 어떤 관심사를 가지고 있는지 알려주세요</p>
+        <div id="interestTags" class="mt-3 flex flex-wrap gap-2"></div>
+        <input id="interestInput" placeholder="+ 타겟 고객 관심사 검색 후 Enter" class="mt-3 w-full border-b border-slate-200 text-sm py-1.5 focus:outline-none focus:border-brand-500"/>
+        <div class="mt-3 flex justify-between text-xs font-semibold text-slate-400">
+          <button id="clearInterests" class="hover:text-rose-500">🗑 모두 삭제</button>
+          <button class="hover:text-brand-600">타겟팅 계속 또는 좁히기 ⌄</button>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-100 rounded-2xl p-5">
+        <p class="text-sm font-bold">나이</p>
+        <div id="ageButtons" class="mt-4 grid grid-cols-5 gap-1.5 text-center"></div>
+        <button id="ageDetailToggle" class="mt-3 text-xs font-semibold text-slate-400 hover:text-brand-600">세부 설정 ⌄</button>
+        <div id="ageDetailPanel" class="hidden mt-3 border-t border-slate-100 pt-3">
+          <p class="text-xs text-slate-500 mb-2">페이스북 및 인스타그램 광고에 한함</p>
+          <div class="flex items-center gap-2">
+            <select id="ageMinSelect" class="border border-slate-200 rounded-lg px-2 py-1.5 text-sm flex-1"></select>
+            <span class="text-slate-400">~</span>
+            <select id="ageMaxSelect" class="border border-slate-200 rounded-lg px-2 py-1.5 text-sm flex-1"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-100 rounded-2xl p-5">
+        <p class="text-sm font-bold">타겟 장치</p>
+        <div id="deviceOptions" class="mt-5 flex justify-center gap-10"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== STEP 3: 일정 및 예산 ===================== -->
+  <section id="step3" class="step-panel">
+    <div class="grid lg:grid-cols-3 gap-5">
+
+      <!-- 일정 -->
+      <div class="bg-white border border-slate-100 rounded-2xl p-5">
+        <p class="text-sm font-bold mb-3">일정</p>
+        <label class="flex items-center gap-2 text-sm text-slate-300 mb-2 cursor-not-allowed">
+          <input type="radio" name="scheduleMode" disabled>요일부터 계속 광고하기
+        </label>
+        <label class="flex items-center gap-2 text-sm mb-1">
+          <input type="radio" name="scheduleMode" checked class="accent-brand-600">시작일과 종료일 지정하기
+        </label>
+        <p class="text-xs text-slate-400 mb-4">* 캠페인 최대 집행 기간은 2년입니다.</p>
+
+        <p class="text-xs font-semibold text-slate-500 mb-1.5">시작 <span class="text-slate-300">ⓘ</span></p>
+        <label class="flex items-center gap-2 text-sm text-slate-300 mb-1 cursor-not-allowed">
+          <input type="radio" name="startMode" disabled>바로 광고 시작하기
+        </label>
+        <label class="flex items-center gap-2 text-sm mb-2">
+          <input type="radio" name="startMode" checked class="accent-brand-600">시작일 지정하기
+        </label>
+        <input type="date" id="startDate" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm mb-4"/>
+
+        <p class="text-xs font-semibold text-slate-500 mb-1.5">종료</p>
+        <input type="date" id="endDate" class="w-full border border-brand-400 bg-brand-50/40 rounded-lg px-3 py-2 text-sm"/>
+        <div id="shortDurationHint" class="hidden mt-2 relative">
+          <div class="absolute -top-1.5 left-6 w-3 h-3 bg-brand-600 rotate-45"></div>
+          <div class="bg-brand-600 text-white text-xs rounded-lg px-3 py-2.5 leading-relaxed shadow-soft">
+            AI 광고 효율 개선이 반영되려면 광고는 최소 3일 이상 진행하는 것을 추천합니다.
+          </div>
+        </div>
+      </div>
+
+      <!-- 예산 -->
+      <div class="bg-white border border-slate-100 rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <p class="text-sm font-bold">예산 (KRW)</p>
+          <button id="resetBudget" class="text-slate-400 hover:text-brand-600" title="기본값으로 재배분">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between text-sm mb-1.5">
+          <span class="text-slate-500">1일 예산 <span class="text-slate-300">ⓘ</span></span>
+          <span id="dailyBudgetDisplay" class="font-bold">₩50,000/일</span>
+        </div>
+        <div class="flex items-center justify-between text-sm mb-4 pb-4 border-b border-slate-100">
+          <span class="text-slate-500">총 예산</span>
+          <span id="totalBudgetDisplay" class="font-bold">₩350,000</span>
+        </div>
+
+        <div id="platformBudgetRows" class="flex flex-col gap-3"></div>
+
+        <div class="mt-5 pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between text-sm font-bold mb-2">
+            <span>최종 지불 금액</span>
+            <a href="#" class="text-xs text-brand-600 font-normal">비용관련 FAQ</a>
+          </div>
+          <div class="flex justify-between text-xs text-slate-500 py-0.5"><span>채널 비용 <span class="text-slate-300">ⓘ</span></span><span id="channelCostDisplay">₩350,000</span></div>
+          <div class="flex justify-between text-xs text-slate-500 py-0.5"><span>서비스 비용 <span class="text-slate-300">ⓘ</span></span><span id="serviceCostDisplay">₩45,500</span></div>
+          <div class="flex justify-between text-xs text-slate-500 py-0.5"><span>부가세</span><span id="vatDisplay">₩39,550</span></div>
+          <div class="flex justify-between text-sm font-extrabold pt-2 mt-1 border-t border-slate-100"><span>총비용</span><span id="grandTotalDisplay">₩435,050</span></div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-xs font-bold">결제 수단</p>
+            <a href="#" class="text-xs text-brand-600">환불정책</a>
+          </div>
+          <p class="text-xs text-slate-400 mb-2">크레딧이 먼저 차감됩니다.</p>
+          <div class="flex items-center justify-between border border-slate-100 rounded-lg px-3 py-2.5 mb-2 text-sm">
+            <span>₩0 크레딧</span>
+            <button class="text-xs font-semibold text-brand-600 hover:text-brand-700">+ 크레딧 충전</button>
+          </div>
+          <div id="cardList" class="flex flex-col gap-2"></div>
+          <button id="addCardBtn" class="mt-2 w-full border border-dashed border-slate-300 rounded-lg py-2.5 text-sm font-semibold text-slate-500 hover:border-brand-400 hover:text-brand-600">+ 신용/체크카드 추가</button>
+        </div>
+      </div>
+
+      <!-- 일일 예상 결과 -->
+      <div class="bg-white border border-slate-100 rounded-2xl p-5 h-fit">
+        <p class="text-sm font-bold mb-3">일일 예상 결과</p>
+        <div class="bg-slate-50 rounded-xl p-6 text-center">
+          <p class="text-xs text-slate-400">광고 클릭</p>
+          <p id="estimatedClicks" class="mt-2 text-lg font-extrabold">하루 56 ~ 125 클릭</p>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 leading-relaxed">예상 결과는 광고주님의 예산을 바탕으로 추정된 수치일 뿐 결과가 보장되지는 않습니다.</p>
+      </div>
+    </div>
+
+    <p class="text-xs text-slate-400 mt-6">"결제 및 집행요청"을 클릭함으로써 <a href="#" class="underline">서비스 약관</a> 및 <a href="#" class="underline">개인정보처리방침</a>에 동의하시게 됩니다.</p>
+  </section>
+
+  <!-- ===================== SUCCESS ===================== -->
+  <section id="stepSuccess" class="step-panel text-center py-16">
+    <div class="w-16 h-16 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center mx-auto mb-6">
+      <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    </div>
+    <h2 class="text-2xl font-extrabold">캠페인이 성공적으로 등록되었습니다!</h2>
+    <p class="mt-2 text-slate-500">"<span id="successCampaignName" class="font-semibold text-ink-900"></span>" 캠페인은 검토 후 24시간 이내 집행을 시작합니다.</p>
+    <div class="mt-8 flex justify-center gap-3">
+      <a href="/dashboard.html" class="border border-slate-300 rounded-lg px-5 py-3 font-semibold hover:border-brand-500 hover:text-brand-600 transition">대시보드로 가기</a>
+      <button id="newAnotherBtn" class="bg-brand-600 text-white rounded-lg px-5 py-3 font-semibold hover:bg-brand-700 transition">다른 캠페인 만들기</button>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER NAV ===================== -->
+  <div id="footerNav" class="mt-10 flex items-center justify-between border-t border-slate-100 pt-6">
+    <button id="backBtn" class="text-sm font-semibold text-slate-500 hover:text-brand-600 flex items-center gap-1">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+      뒤로
+    </button>
+    <div class="flex items-center gap-3">
+      <span id="saveToast" class="hidden text-xs font-semibold text-emerald-600">임시 저장되었습니다.</span>
+      <button id="saveBtn" class="border border-slate-300 rounded-lg px-5 py-2.5 text-sm font-semibold hover:border-brand-500 hover:text-brand-600 transition">저장</button>
+      <button id="nextBtn" class="bg-brand-600 text-white rounded-lg px-6 py-2.5 text-sm font-semibold hover:bg-brand-700 transition">다음 단계 ›</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ ICONS ============ */
+const ICONS = {
+  instagram: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  facebook: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.91h-2.34V22c4.78-.79 8.44-4.94 8.44-9.94z"/></svg>',
+  google: '<svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 01-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.98v2.33A9 9 0 009 18z"/><path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 013.68 9c0-.59.1-1.17.27-1.7V4.97H.98A9 9 0 000 9c0 1.45.35 2.83.98 4.03l2.97-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.51.46 3.44 1.35l2.58-2.58A8.6 8.6 0 009 0 9 9 0 00.98 4.97l2.97 2.33C4.66 5.17 6.65 3.58 9 3.58z"/></svg>',
+  male: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="14" r="6"/><path stroke-linecap="round" stroke-linejoin="round" d="M14.5 9.5L21 3m0 0h-5m5 0v5"/></svg>',
+  female: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14v8m-4-4h8"/></svg>',
+  desktop: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path stroke-linecap="round" d="M8 20h8M12 16v4"/></svg>',
+  mobile: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path stroke-linecap="round" d="M11 18h2"/></svg>',
+  target: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',
+  trend: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8"/></svg>',
+  megaphone: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11v2a2 2 0 002 2h1l3 5V4l-3 5H5a2 2 0 00-2 2z"/><path stroke-linecap="round" d="M15 8a4 4 0 010 8m3-11a8 8 0 010 14"/></svg>',
+  trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0l-1 14a2 2 0 01-2 2H7a2 2 0 01-2-2L4 6"/></svg>',
+  card: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path stroke-linecap="round" d="M2 10h20"/></svg>',
+};
+
+const PLATFORM_META = {
+  instagram: { label: '인스타그램', icon: ICONS.instagram },
+  facebook: { label: '페이스북', icon: ICONS.facebook },
+  google_search: { label: '구글 검색', icon: ICONS.google },
+  google_display: { label: '구글 이미지', icon: ICONS.google },
+};
+const DEFAULT_INTERESTS = ['사이클링(스포츠)', '자전거(치장)', '산악자전거(자전거)', '자전거 여행', '도로 자전거 경기(사이클링)', '트레일 러닝(달리기)', '달리기(스포츠)', '장거리 달리기(달리기)', '운동(피트니스)', '철인 3종 경기'];
+const AGE_BRACKETS = ['18-24', '25-34', '35-44', '45-54', '55-99'];
+const MIN_PLATFORM_BUDGET = 5000;
+
+/* ============ STATE (server-backed) ============ */
+const params = new URLSearchParams(window.location.search);
+const campaignId = params.get('id');
+if (!campaignId) { window.location.href = '/dashboard.html'; }
+
+function formatWon(n) { return '₩' + Math.round(n).toLocaleString('ko-KR'); }
+
+let state = null;   // populated from GET /api/campaigns/:id
+let cards = [];     // populated from GET /api/cards
+let currentStep = Math.min(3, Math.max(1, parseInt(params.get('step') || '1', 10)));
+
+function fromApiRow(row) {
+  return {
+    name: row.name,
+    platforms: row.platforms || ['instagram'],
+    adTitle: row.ad_title || '',
+    landingUrl: row.landing_url || '',
+    adDescription: row.ad_description || '',
+    creatives: row.creatives || [],
+    goal: row.goal || 'traffic',
+    retarget: row.retarget || { visitors: true, lookalike: true, interestGroups: true },
+    gender: row.gender || { male: true, female: true },
+    regions: row.regions || ['대한민국'],
+    interests: row.interests || DEFAULT_INTERESTS.slice(),
+    ages: row.ages || { '18-24': false, '25-34': true, '35-44': true, '45-54': true, '55-99': false },
+    ageMin: row.age_min ?? 26,
+    ageMax: row.age_max ?? 58,
+    devices: row.devices || { desktop: false, mobile: true },
+    startDate: (row.start_date || '').slice(0, 10),
+    endDate: (row.end_date || '').slice(0, 10),
+    platformBudgets: row.platform_budgets || { instagram: 50000 },
+    paymentCardId: row.payment_card_id || null,
+  };
+}
+
+const FIELD_MAP_OUT = {
+  name: 'name', adTitle: 'adTitle', adDescription: 'adDescription', landingUrl: 'landingUrl',
+  platforms: 'platforms', creatives: 'creatives', goal: 'goal', retarget: 'retarget', gender: 'gender',
+  regions: 'regions', interests: 'interests', ages: 'ages', ageMin: 'ageMin', ageMax: 'ageMax',
+  devices: 'devices', startDate: 'startDate', endDate: 'endDate', platformBudgets: 'platformBudgets',
+  paymentCardId: 'paymentCardId', currentStep: 'currentStep',
+};
+
+let saveTimer = null;
+let pendingFields = {};
+function scheduleSave(fields) {
+  Object.assign(pendingFields, fields);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushSave, 600);
+}
+async function flushSave(showToast) {
+  clearTimeout(saveTimer);
+  if (!Object.keys(pendingFields).length) return;
+  const payload = pendingFields;
+  pendingFields = {};
+  try {
+    await fetch(`/api/campaigns/${campaignId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (showToast) {
+      const toast = document.getElementById('saveToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2000);
+    }
+  } catch (err) {
+    console.error('save failed', err);
+  }
+}
+
+/* ============ HEADER: campaign name edit ============ */
+const campaignNameDisplay = document.getElementById('campaignNameDisplay');
+function renderCampaignName() {
+  campaignNameDisplay.textContent = state.name;
+  document.title = state.name + ' | Apollo Ad';
+}
+document.getElementById('editNameBtn').addEventListener('click', () => {
+  const next = prompt('캠페인 이름을 수정해주세요.', state.name);
+  if (next && next.trim()) {
+    state.name = next.trim();
+    renderCampaignName();
+    scheduleSave({ name: state.name });
+  }
+});
+
+/* ============ STEPPER ============ */
+const STEP_LABELS = ['광고', '타겟 고객', '일정 및 예산'];
+function renderStepper() {
+  const el = document.getElementById('stepper');
+  el.innerHTML = '';
+  STEP_LABELS.forEach((label, i) => {
+    const n = i + 1;
+    const reached = n <= currentStep;
+    const wrap = document.createElement('div');
+    wrap.className = 'flex items-center flex-1 last:flex-none';
+    wrap.innerHTML = `
+      <div class="flex flex-col items-center gap-2 shrink-0">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${reached ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-400'}">
+          ${reached ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : n}
+        </div>
+        <span class="text-xs font-semibold ${n === currentStep ? 'text-brand-600 border-b-2 border-brand-600 pb-1' : reached ? 'text-ink-900' : 'text-slate-400'}">${label}</span>
+      </div>
+      ${n < 3 ? `<div class="flex-1 h-0.5 mx-3 mb-5 ${n < currentStep ? 'bg-brand-600' : 'bg-slate-200'}"></div>` : ''}
+    `;
+    el.appendChild(wrap);
+  });
+}
+
+/* ============ STEP PANELS VISIBILITY ============ */
+function renderStepVisibility() {
+  ['step1', 'step2', 'step3', 'stepSuccess'].forEach((id) => document.getElementById(id).classList.remove('active'));
+  document.getElementById('step' + currentStep).classList.add('active');
+  const backBtn = document.getElementById('backBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  backBtn.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+  nextBtn.textContent = currentStep === 3 ? '결제 및 집행요청' : '다음 단계 ›';
+}
+
+/* ============ STEP 1: 광고 ============ */
+function renderPlatformGrid() {
+  const grid = document.getElementById('platformGrid');
+  grid.innerHTML = '';
+  Object.entries(PLATFORM_META).forEach(([id, meta]) => {
+    const active = state.platforms.includes(id);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `toggle-tile flex flex-col items-center gap-2 border-2 rounded-xl py-4 text-sm font-semibold border-slate-200 text-slate-500 transition ${active ? 'active' : ''}`;
+    btn.innerHTML = `${meta.icon}<span>${meta.label}</span>`;
+    btn.addEventListener('click', () => {
+      if (active) {
+        if (state.platforms.length === 1) return; // keep at least one
+        state.platforms = state.platforms.filter((p) => p !== id);
+      } else {
+        state.platforms.push(id);
+        if (!(id in state.platformBudgets)) state.platformBudgets[id] = MIN_PLATFORM_BUDGET;
+      }
+      scheduleSave({ platforms: state.platforms, platformBudgets: state.platformBudgets });
+      renderPlatformGrid();
+      renderBudgetSection();
+    });
+    grid.appendChild(btn);
+  });
+}
+
+function renderCreativeGrid(scores) {
+  const grid = document.getElementById('creativeGrid');
+  const defaultScores = scores || ['4.2%', '6.7%', '3.5%', '5.1%'];
+  const gradients = ['from-brand-300 to-brand-500', 'from-pink-300 to-brand-400', 'from-sky-300 to-brand-400', 'from-amber-200 to-pink-400'];
+  let bestI = 0, best = -1;
+  defaultScores.forEach((v, i) => { const n = parseFloat(v); if (n > best) { best = n; bestI = i; } });
+  grid.innerHTML = defaultScores.map((score, i) => `
+    <div class="rounded-xl overflow-hidden border ${i === bestI ? 'border-2 border-brand-500' : 'border-slate-100'}">
+      <div class="h-20 bg-gradient-to-br ${gradients[i]}"></div>
+      <div class="p-2 flex items-center justify-between">
+        <span class="text-[11px] font-semibold">시안 ${String.fromCharCode(65 + i)}${i === bestI ? ' <span class=\'ml-1 text-[9px] bg-brand-600 text-white px-1.5 py-0.5 rounded-full\'>BEST</span>' : ''}</span>
+        <span class="text-[11px] font-bold text-brand-600">CTR ${score}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('generateCreativeBtn').addEventListener('click', () => {
+  const rand = () => (Math.random() * 5 + 3).toFixed(1) + '%';
+  const scores = [rand(), rand(), rand(), rand()];
+  renderCreativeGrid(scores);
+  state.creatives = scores;
+  scheduleSave({ creatives: scores });
+});
+
+document.getElementById('adTitle').addEventListener('input', (e) => { state.adTitle = e.target.value; scheduleSave({ adTitle: state.adTitle }); });
+document.getElementById('landingUrl').addEventListener('input', (e) => { state.landingUrl = e.target.value; scheduleSave({ landingUrl: state.landingUrl }); });
+document.getElementById('adDescription').addEventListener('input', (e) => { state.adDescription = e.target.value; scheduleSave({ adDescription: state.adDescription }); });
+
+/* ============ STEP 2: 타겟 고객 ============ */
+function renderIconToggleGroup(containerId, options, activeMap) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  options.forEach(({ id, label, icon }) => {
+    const active = !!activeMap[id];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.id = id;
+    btn.className = `icon-btn flex flex-col items-center gap-1.5 w-16 h-16 justify-center rounded-full border-2 border-slate-200 text-slate-400 text-[11px] font-semibold transition ${active ? 'active' : ''}`;
+    btn.innerHTML = `${icon}<span>${label}</span>`;
+    el.appendChild(btn);
+  });
+}
+
+function renderGoalOptions() {
+  renderIconToggleGroup('goalOptions', [
+    { id: 'traffic', label: '트래픽', icon: ICONS.trend },
+    { id: 'conversion', label: '전환', icon: ICONS.target },
+    { id: 'awareness', label: '인지도', icon: ICONS.megaphone },
+  ], { [state.goal]: true });
+  document.querySelectorAll('#goalOptions button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.goal = btn.dataset.id;
+      scheduleSave({ goal: state.goal });
+      renderGoalOptions();
+    });
+  });
+}
+
+function renderGenderOptions() {
+  renderIconToggleGroup('genderOptions', [
+    { id: 'male', label: '남성', icon: ICONS.male },
+    { id: 'female', label: '여성', icon: ICONS.female },
+  ], state.gender);
+  document.querySelectorAll('#genderOptions button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      if (state.gender[id] && Object.values(state.gender).filter(Boolean).length === 1) return;
+      state.gender[id] = !state.gender[id];
+      scheduleSave({ gender: state.gender });
+      renderGenderOptions();
+    });
+  });
+}
+
+function renderDeviceOptions() {
+  renderIconToggleGroup('deviceOptions', [
+    { id: 'desktop', label: '데스크탑', icon: ICONS.desktop },
+    { id: 'mobile', label: '모바일', icon: ICONS.mobile },
+  ], state.devices);
+  document.querySelectorAll('#deviceOptions button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      if (state.devices[id] && Object.values(state.devices).filter(Boolean).length === 1) return;
+      state.devices[id] = !state.devices[id];
+      scheduleSave({ devices: state.devices });
+      renderDeviceOptions();
+    });
+  });
+}
+
+['retargetVisitors', 'retargetLookalike', 'retargetInterestGroups'].forEach((id, i) => {
+  const keys = ['visitors', 'lookalike', 'interestGroups'];
+  document.getElementById(id).addEventListener('change', (e) => {
+    state.retarget[keys[i]] = e.target.checked;
+    scheduleSave({ retarget: state.retarget });
+  });
+});
+
+function renderTagChips(containerId, arrKey, inputId) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = state[arrKey].map((tag, i) => `
+    <span class="tag-chip" data-i="${i}">${tag}
+      <button class="remove-tag hover:text-rose-600" data-i="${i}" data-key="${arrKey}">&times;</button>
+    </span>
+  `).join('');
+  el.querySelectorAll('.remove-tag').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const i = parseInt(btn.dataset.i, 10);
+      state[arrKey].splice(i, 1);
+      scheduleSave({ [arrKey]: state[arrKey] });
+      renderTagChips(containerId, arrKey, inputId);
+    });
+  });
+}
+document.getElementById('regionInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    state.regions.push(e.target.value.trim());
+    e.target.value = '';
+    scheduleSave({ regions: state.regions });
+    renderTagChips('regionTags', 'regions', 'regionInput');
+  }
+});
+document.getElementById('interestInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    state.interests.push(e.target.value.trim());
+    e.target.value = '';
+    scheduleSave({ interests: state.interests });
+    renderTagChips('interestTags', 'interests', 'interestInput');
+  }
+});
+document.getElementById('clearRegions').addEventListener('click', () => { state.regions = []; scheduleSave({ regions: state.regions }); renderTagChips('regionTags', 'regions', 'regionInput'); });
+document.getElementById('clearInterests').addEventListener('click', () => { state.interests = []; scheduleSave({ interests: state.interests }); renderTagChips('interestTags', 'interests', 'interestInput'); });
+
+function renderAgeButtons() {
+  const el = document.getElementById('ageButtons');
+  el.innerHTML = AGE_BRACKETS.map((bracket) => `
+    <button data-bracket="${bracket}" class="age-btn border-2 rounded-lg py-2 text-xs font-semibold transition ${state.ages[bracket] ? 'border-brand-600 bg-brand-50 text-brand-600' : 'border-slate-200 text-slate-400'}">${bracket}</button>
+  `).join('');
+  el.querySelectorAll('.age-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const b = btn.dataset.bracket;
+      if (state.ages[b] && Object.values(state.ages).filter(Boolean).length === 1) return;
+      state.ages[b] = !state.ages[b];
+      scheduleSave({ ages: state.ages });
+      renderAgeButtons();
+    });
+  });
+}
+document.getElementById('ageDetailToggle').addEventListener('click', () => {
+  document.getElementById('ageDetailPanel').classList.toggle('hidden');
+});
+function renderAgeSelects() {
+  const minSel = document.getElementById('ageMinSelect');
+  const maxSel = document.getElementById('ageMaxSelect');
+  const options = [];
+  for (let a = 18; a <= 65; a++) options.push(a);
+  minSel.innerHTML = options.map((a) => `<option value="${a}" ${a === state.ageMin ? 'selected' : ''}>${a}세</option>`).join('');
+  maxSel.innerHTML = options.map((a) => `<option value="${a}" ${a === state.ageMax ? 'selected' : ''}>${a}세${a === 65 ? '+' : ''}</option>`).join('');
+  minSel.addEventListener('change', (e) => { state.ageMin = parseInt(e.target.value, 10); scheduleSave({ ageMin: state.ageMin }); });
+  maxSel.addEventListener('change', (e) => { state.ageMax = parseInt(e.target.value, 10); scheduleSave({ ageMax: state.ageMax }); });
+}
+
+/* ============ STEP 3: 일정 및 예산 ============ */
+function toISO(date) { return date.toISOString().slice(0, 10); }
+function addDays(iso, days) { const d = new Date(iso); d.setDate(d.getDate() + days); return toISO(d); }
+function minStartDate() { return addDays(toISO(new Date()), 1); }
+
+function daysBetween() {
+  const start = new Date(state.startDate);
+  const end = new Date(state.endDate);
+  return Math.max(1, Math.round((end - start) / 86400000) + 1);
+}
+
+function checkDurationHint() {
+  document.getElementById('shortDurationHint').classList.toggle('hidden', daysBetween() > 3);
+}
+
+function applyDateConstraints() {
+  const startInput = document.getElementById('startDate');
+  const endInput = document.getElementById('endDate');
+  const minStart = minStartDate();
+  startInput.min = minStart;
+  endInput.min = state.startDate;
+
+  let changed = false;
+  if (state.startDate < minStart) { state.startDate = minStart; changed = true; }
+  if (state.endDate < state.startDate) { state.endDate = state.startDate; changed = true; }
+  if (changed) {
+    startInput.value = state.startDate;
+    endInput.value = state.endDate;
+    endInput.min = state.startDate;
+    scheduleSave({ startDate: state.startDate, endDate: state.endDate });
+  }
+}
+
+function renderBudgetSection() {
+  const rowsEl = document.getElementById('platformBudgetRows');
+  rowsEl.innerHTML = state.platforms.map((id) => `
+    <div class="flex items-center justify-between text-sm">
+      <span class="flex items-center gap-2 text-slate-600">${PLATFORM_META[id].icon}${PLATFORM_META[id].label}</span>
+      <div class="flex items-center gap-1">
+        <span class="text-slate-400">₩</span>
+        <input type="number" step="1000" min="${MIN_PLATFORM_BUDGET}" data-platform="${id}" value="${state.platformBudgets[id] || 0}"
+          class="platform-budget-input w-24 text-right border-b border-slate-200 focus:outline-none focus:border-brand-500 text-sm font-semibold"/>
+        <span class="text-slate-400 text-xs">/일</span>
+      </div>
+    </div>
+  `).join('') + `<p class="text-xs text-slate-400 pt-1">* 채널별 최소 광고비는 ${formatWon(MIN_PLATFORM_BUDGET)}/일 입니다.</p>`;
+
+  rowsEl.querySelectorAll('.platform-budget-input').forEach((input) => {
+    input.addEventListener('input', () => {
+      state.platformBudgets[input.dataset.platform] = parseInt(input.value, 10) || 0;
+      scheduleSave({ platformBudgets: state.platformBudgets });
+      recomputeBudgetSummary();
+    });
+    input.addEventListener('blur', () => {
+      const platform = input.dataset.platform;
+      if ((state.platformBudgets[platform] || 0) < MIN_PLATFORM_BUDGET) {
+        state.platformBudgets[platform] = MIN_PLATFORM_BUDGET;
+        input.value = MIN_PLATFORM_BUDGET;
+        scheduleSave({ platformBudgets: state.platformBudgets });
+        recomputeBudgetSummary();
+      }
+    });
+  });
+  recomputeBudgetSummary();
+}
+
+function recomputeBudgetSummary() {
+  const dailyBudget = state.platforms.reduce((sum, id) => sum + (state.platformBudgets[id] || 0), 0);
+  const days = daysBetween();
+  const totalBudget = dailyBudget * days;
+  const serviceCost = totalBudget * 0.13;
+  const vat = (totalBudget + serviceCost) * 0.10;
+  const grandTotal = totalBudget + serviceCost + vat;
+
+  document.getElementById('dailyBudgetDisplay').textContent = formatWon(dailyBudget) + '/일';
+  document.getElementById('totalBudgetDisplay').textContent = formatWon(totalBudget);
+  document.getElementById('channelCostDisplay').textContent = formatWon(totalBudget);
+  document.getElementById('serviceCostDisplay').textContent = formatWon(serviceCost);
+  document.getElementById('vatDisplay').textContent = formatWon(vat);
+  document.getElementById('grandTotalDisplay').textContent = formatWon(grandTotal);
+
+  const min = Math.max(1, Math.round(dailyBudget / 893));
+  const max = Math.max(min, Math.round(dailyBudget / 400));
+  document.getElementById('estimatedClicks').textContent = `하루 ${min} ~ ${max} 클릭`;
+
+  checkDurationHint();
+}
+
+document.getElementById('resetBudget').addEventListener('click', () => {
+  const base = Math.max(50000, MIN_PLATFORM_BUDGET * state.platforms.length);
+  const share = Math.max(MIN_PLATFORM_BUDGET, Math.round(base / state.platforms.length / 1000) * 1000);
+  state.platforms.forEach((id, i) => {
+    state.platformBudgets[id] = i === 0 ? base - share * (state.platforms.length - 1) : share;
+  });
+  scheduleSave({ platformBudgets: state.platformBudgets });
+  renderBudgetSection();
+});
+
+document.getElementById('startDate').addEventListener('change', (e) => {
+  const minStart = minStartDate();
+  let value = e.target.value;
+  if (!value || value < minStart) {
+    alert('광고 시작일은 오늘 이후(내일부터) 선택할 수 있습니다.');
+    value = minStart;
+    e.target.value = value;
+  }
+  state.startDate = value;
+  document.getElementById('endDate').min = state.startDate;
+  if (state.endDate < state.startDate) {
+    state.endDate = state.startDate;
+    document.getElementById('endDate').value = state.endDate;
+  }
+  scheduleSave({ startDate: state.startDate, endDate: state.endDate });
+  recomputeBudgetSummary();
+});
+
+document.getElementById('endDate').addEventListener('change', (e) => {
+  let value = e.target.value;
+  if (!value || value < state.startDate) {
+    alert('광고 종료일은 시작일보다 이전일 수 없습니다.');
+    value = state.startDate;
+    e.target.value = value;
+  }
+  state.endDate = value;
+  scheduleSave({ endDate: state.endDate });
+  recomputeBudgetSummary();
+});
+
+/* ============ PAYMENT CARDS (server-backed) ============ */
+function renderCardList() {
+  const el = document.getElementById('cardList');
+  if (!cards.length) {
+    el.innerHTML = '<p class="text-xs text-slate-400 py-2 text-center">등록된 카드가 없습니다.</p>';
+    return;
+  }
+  el.innerHTML = cards.map((card) => `
+    <label class="flex items-center justify-between border rounded-lg px-3 py-2.5 text-sm cursor-pointer ${card.id === state.paymentCardId ? 'border-brand-500 bg-brand-50/40' : 'border-slate-100'}">
+      <span class="flex items-center gap-2">
+        <input type="radio" name="cardSelect" data-id="${card.id}" ${card.id === state.paymentCardId ? 'checked' : ''} class="accent-brand-600">
+        ${ICONS.card}${card.issuer} ${'*'.repeat(card.last4.length)}${card.last4.slice(-1)}
+      </span>
+      <button type="button" class="remove-card text-slate-300 hover:text-rose-500" data-id="${card.id}">${ICONS.trash}</button>
+    </label>
+  `).join('');
+  el.querySelectorAll('input[name="cardSelect"]').forEach((input) => {
+    input.addEventListener('change', () => {
+      state.paymentCardId = parseInt(input.dataset.id, 10);
+      scheduleSave({ paymentCardId: state.paymentCardId });
+      renderCardList();
+    });
+  });
+  el.querySelectorAll('.remove-card').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = parseInt(btn.dataset.id, 10);
+      try {
+        await fetch(`/api/cards/${id}`, { method: 'DELETE' });
+        cards = cards.filter((c) => c.id !== id);
+        if (state.paymentCardId === id) {
+          state.paymentCardId = cards.length ? cards[0].id : null;
+          scheduleSave({ paymentCardId: state.paymentCardId });
+        }
+        renderCardList();
+      } catch (err) {
+        alert('카드 삭제 중 오류가 발생했습니다.');
+      }
+    });
+  });
+}
+document.getElementById('addCardBtn').addEventListener('click', async () => {
+  const issuer = prompt('카드사를 입력해주세요. (예: 국민, 신한, 우리)');
+  if (!issuer) return;
+  const last4 = prompt('카드 번호 마지막 4자리를 입력해주세요.', '1234');
+  if (!last4) return;
+  try {
+    const res = await fetch('/api/cards', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ issuer, last4 }),
+    });
+    const card = await res.json();
+    if (!res.ok) throw new Error(card.error || '카드 등록에 실패했습니다.');
+    cards.push(card);
+    state.paymentCardId = card.id;
+    scheduleSave({ paymentCardId: state.paymentCardId });
+    renderCardList();
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+/* ============ NAV BUTTONS ============ */
+document.getElementById('backBtn').addEventListener('click', async () => {
+  if (currentStep === 1) { window.location.href = '/dashboard.html'; return; }
+  currentStep -= 1;
+  await flushSave();
+  scheduleSave({ currentStep });
+  await flushSave();
+  renderStepper();
+  renderStepVisibility();
+  updateStepInUrl();
+});
+
+document.getElementById('nextBtn').addEventListener('click', async () => {
+  if (currentStep === 1 && !state.adTitle.trim()) {
+    alert('광고 제목을 입력해주세요.');
+    return;
+  }
+  if (currentStep < 3) {
+    currentStep += 1;
+    scheduleSave({ currentStep });
+    await flushSave();
+    renderStepper();
+    renderStepVisibility();
+    updateStepInUrl();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  // step 3: final submit
+  const underMinPlatform = state.platforms.find((id) => (state.platformBudgets[id] || 0) < MIN_PLATFORM_BUDGET);
+  if (underMinPlatform) {
+    alert(`${PLATFORM_META[underMinPlatform].label} 채널의 광고비는 최소 ${formatWon(MIN_PLATFORM_BUDGET)}/일 이상이어야 합니다.`);
+    return;
+  }
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.disabled = true;
+  await flushSave();
+  try {
+    const res = await fetch(`/api/campaigns/${campaignId}/submit`, { method: 'POST' });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || '캠페인 제출에 실패했습니다.');
+
+    document.getElementById('successCampaignName').textContent = state.name;
+    document.getElementById('footerNav').classList.add('hidden');
+    document.getElementById('stepper').classList.add('hidden');
+    ['step1', 'step2', 'step3'].forEach((id) => document.getElementById(id).classList.remove('active'));
+    document.getElementById('stepSuccess').classList.add('active');
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    nextBtn.disabled = false;
+  }
+});
+
+document.getElementById('saveBtn').addEventListener('click', () => {
+  flushSave(true);
+});
+
+document.getElementById('newAnotherBtn').addEventListener('click', async () => {
+  const name = prompt('캠페인 이름을 입력해주세요.', '새 캠페인');
+  if (!name) return;
+  try {
+    const res = await fetch('/api/campaigns', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    });
+    const campaign = await res.json();
+    if (!res.ok) throw new Error(campaign.error || '캠페인 생성에 실패했습니다.');
+    window.location.href = '/campaign-new.html?id=' + campaign.id + '&step=1';
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+function updateStepInUrl() {
+  const url = new URL(window.location);
+  url.searchParams.set('step', currentStep);
+  window.history.replaceState({}, '', url);
+}
+
+/* ============ INIT ============ */
+async function init() {
+  const meRes = await fetch('/api/me');
+  if (!meRes.ok) { window.location.href = '/login.html'; return; }
+
+  const [campaignRes, cardsRes] = await Promise.all([
+    fetch(`/api/campaigns/${campaignId}`),
+    fetch('/api/cards'),
+  ]);
+  if (!campaignRes.ok) { alert('캠페인을 찾을 수 없습니다.'); window.location.href = '/dashboard.html'; return; }
+
+  const row = await campaignRes.json();
+  state = fromApiRow(row);
+  cards = cardsRes.ok ? await cardsRes.json() : [];
+  currentStep = Math.min(3, Math.max(1, parseInt(params.get('step'), 10) || row.current_step || 1));
+
+  document.getElementById('adTitle').value = state.adTitle;
+  document.getElementById('landingUrl').value = state.landingUrl;
+  document.getElementById('adDescription').value = state.adDescription;
+  applyDateConstraints();
+  document.getElementById('startDate').value = state.startDate;
+  document.getElementById('endDate').value = state.endDate;
+  document.getElementById('retargetVisitors').checked = !!state.retarget.visitors;
+  document.getElementById('retargetLookalike').checked = !!state.retarget.lookalike;
+  document.getElementById('retargetInterestGroups').checked = !!state.retarget.interestGroups;
+  renderCreativeGrid(state.creatives.length ? state.creatives : undefined);
+
+  renderCampaignName();
+  renderStepper();
+  renderStepVisibility();
+  renderPlatformGrid();
+  renderGoalOptions();
+  renderGenderOptions();
+  renderDeviceOptions();
+  renderTagChips('regionTags', 'regions', 'regionInput');
+  renderTagChips('interestTags', 'interests', 'interestInput');
+  renderAgeButtons();
+  renderAgeSelects();
+  renderBudgetSection();
+  renderCardList();
+}
+init();
+</script>
+</body>
+</html>

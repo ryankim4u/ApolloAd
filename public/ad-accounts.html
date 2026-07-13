@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>광고 채널 연동 | Apollo Ad</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50: '#f2f1ff', 100: '#e6e4ff', 200: '#cfc9ff', 300: '#aca1ff',
+            400: '#8f7dff', 500: '#6f56fb', 600: '#4d38ec', 700: '#3f2cc9',
+            800: '#33259e', 900: '#221a66'
+          },
+          ink: { 900: '#0d0e26' }
+        },
+        fontFamily: { sans: ['Pretendard', 'Noto Sans KR', 'sans-serif'] },
+        boxShadow: { soft: '0 20px 60px -20px rgba(77,56,236,0.35)' }
+      }
+    }
+  }
+</script>
+</head>
+<body class="text-ink-900 antialiased bg-slate-50 min-h-screen" style="font-family:'Pretendard','Noto Sans KR',sans-serif;">
+
+<header class="bg-white border-b border-slate-100">
+  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+    <a href="/dashboard.html" class="flex items-center gap-2">
+      <svg width="26" height="26" viewBox="0 0 30 30" fill="none">
+        <circle cx="15" cy="15" r="13" stroke="#4d38ec" stroke-width="2"/>
+        <ellipse cx="15" cy="15" rx="13" ry="5.5" stroke="#8f7dff" stroke-width="1.6"/>
+        <circle cx="15" cy="15" r="3" fill="#4d38ec"/>
+      </svg>
+      <span class="text-lg font-extrabold tracking-tight">Apollo <span class="text-brand-600">Ad</span></span>
+    </a>
+    <nav class="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-600">
+      <a href="/dashboard.html">대시보드</a>
+      <a href="/insights.html">성과 리포트</a>
+      <a href="/segments.html">AI 세그먼트</a>
+      <a href="/content.html">AI 콘텐츠 추천</a>
+      <a href="/ad-accounts.html" class="text-ink-900 font-semibold">광고 채널 연동</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <span id="userGreeting" class="text-sm text-slate-500"></span>
+      <button id="logoutBtn" class="text-sm font-semibold border border-slate-300 rounded-lg px-4 py-2 hover:border-brand-500 hover:text-brand-600 transition">로그아웃</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-6 py-10">
+  <div class="mb-8">
+    <p class="inline-block text-xs font-bold tracking-wide text-brand-700 bg-brand-100 rounded-full px-3 py-1 mb-3">데이터 연결</p>
+    <h1 class="text-2xl font-extrabold">광고 채널 계정을 연동하세요</h1>
+    <p class="mt-2 text-sm text-slate-500 leading-relaxed">
+      연동된 계정은 매시 정각 서버가 자동으로 성과 데이터를 가져와 저장합니다. 네이버 검색광고는 지금 바로 연동할 수 있고,
+      Meta·Google은 준비 중입니다 (채널이 달라도 동일한 형식으로 데이터가 정규화되어 저장됩니다).
+    </p>
+  </div>
+
+  <!-- ===================== CONNECT FORM ===================== -->
+  <div class="bg-white rounded-2xl border border-slate-100 p-6 mb-8">
+    <p class="text-sm font-bold mb-4">새 채널 연동하기</p>
+    <div class="flex gap-2 mb-5" id="channelTabs">
+      <button data-channel="naver" class="channel-tab px-4 py-2 rounded-lg text-sm font-semibold border-2 border-brand-600 bg-brand-50 text-brand-600">네이버 검색광고</button>
+      <button data-channel="meta" class="channel-tab px-4 py-2 rounded-lg text-sm font-semibold border-2 border-slate-200 text-slate-400">Meta (준비 중)</button>
+      <button data-channel="google" class="channel-tab px-4 py-2 rounded-lg text-sm font-semibold border-2 border-slate-200 text-slate-400">Google Ads (준비 중)</button>
+    </div>
+
+    <form id="connectForm" class="grid sm:grid-cols-2 gap-4">
+      <div class="sm:col-span-2">
+        <label class="text-sm font-semibold">연동 이름</label>
+        <input id="accountName" required placeholder="예: 스포메이트 네이버 검색광고" class="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"/>
+      </div>
+      <div id="credentialFields" class="sm:col-span-2 grid sm:grid-cols-3 gap-4"></div>
+      <div class="sm:col-span-2">
+        <button type="submit" class="bg-brand-600 text-white font-semibold px-6 py-2.5 rounded-lg hover:bg-brand-700 transition">연동하기 (자격증명 실시간 검증)</button>
+      </div>
+    </form>
+    <p id="connectError" class="hidden mt-3 text-sm font-semibold text-rose-500"></p>
+    <p class="mt-4 text-xs text-slate-400 leading-relaxed">
+      네이버 검색광고 API 키는 <b>광고주 센터 &gt; 도구 &gt; API 관리</b>에서 발급받을 수 있습니다.
+      Customer ID / Access License / Secret Key 세 값이 필요합니다.
+    </p>
+  </div>
+
+  <!-- ===================== ACCOUNT LIST ===================== -->
+  <div>
+    <h2 class="text-lg font-bold mb-4">연동된 계정</h2>
+    <div id="accountList" class="flex flex-col gap-4"></div>
+  </div>
+</main>
+
+<script>
+const CHANNEL_FIELD_DEFS = {
+  naver: [
+    { key: 'customerId', label: 'Customer ID', placeholder: '1234567' },
+    { key: 'apiKey', label: 'Access License', placeholder: 'API 키' },
+    { key: 'secretKey', label: 'Secret Key', placeholder: '시크릿 키', type: 'password' },
+  ],
+  meta: [
+    { key: 'adAccountId', label: '광고 계정 ID', placeholder: 'act_1234567890' },
+    { key: 'accessToken', label: 'Access Token', placeholder: '준비 중', type: 'password' },
+  ],
+  google: [
+    { key: 'customerId', label: 'Customer ID', placeholder: '준비 중' },
+    { key: 'developerToken', label: 'Developer Token', placeholder: '준비 중', type: 'password' },
+    { key: 'refreshToken', label: 'Refresh Token', placeholder: '준비 중', type: 'password' },
+  ],
+};
+const CHANNEL_LABEL = { naver: '네이버 검색광고', meta: 'Meta', google: 'Google Ads' };
+const STATUS_BADGE = {
+  active: '<span class="text-xs font-semibold text-emerald-600 bg-emerald-50 rounded-full px-2.5 py-1">정상</span>',
+  paused: '<span class="text-xs font-semibold text-slate-400 bg-slate-100 rounded-full px-2.5 py-1">일시중지</span>',
+  error: '<span class="text-xs font-semibold text-rose-600 bg-rose-50 rounded-full px-2.5 py-1">오류</span>',
+};
+
+let currentChannel = 'naver';
+
+function renderCredentialFields() {
+  const container = document.getElementById('credentialFields');
+  container.innerHTML = CHANNEL_FIELD_DEFS[currentChannel].map((f) => `
+    <div>
+      <label class="text-sm font-semibold">${f.label}</label>
+      <input data-cred="${f.key}" type="${f.type || 'text'}" placeholder="${f.placeholder}" ${currentChannel !== 'naver' ? 'disabled' : 'required'}
+        class="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500 disabled:bg-slate-50 disabled:text-slate-400"/>
+    </div>
+  `).join('');
+}
+
+document.querySelectorAll('.channel-tab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    currentChannel = btn.dataset.channel;
+    document.querySelectorAll('.channel-tab').forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle('border-brand-600', active);
+      b.classList.toggle('bg-brand-50', active);
+      b.classList.toggle('text-brand-600', active);
+      b.classList.toggle('border-slate-200', !active);
+      b.classList.toggle('text-slate-400', !active);
+    });
+    renderCredentialFields();
+  });
+});
+renderCredentialFields();
+
+document.getElementById('connectForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorEl = document.getElementById('connectError');
+  errorEl.classList.add('hidden');
+
+  if (currentChannel !== 'naver') {
+    errorEl.textContent = `${CHANNEL_LABEL[currentChannel]} 연동은 아직 준비 중입니다.`;
+    errorEl.classList.remove('hidden');
+    return;
+  }
+
+  const name = document.getElementById('accountName').value.trim();
+  const credentials = {};
+  document.querySelectorAll('#credentialFields [data-cred]').forEach((input) => {
+    credentials[input.dataset.cred] = input.value.trim();
+  });
+
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = '자격증명 확인 중... (네이버 서버에 실제로 접속합니다)';
+
+  try {
+    const res = await fetch('/api/ad-accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channel: currentChannel, name, credentials }),
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || '연동에 실패했습니다.');
+    e.target.reset();
+    loadAccounts();
+  } catch (err) {
+    errorEl.textContent = err.message;
+    errorEl.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '연동하기 (자격증명 실시간 검증)';
+  }
+});
+
+function fmtWon(n) { return n === null || n === undefined ? '-' : '₩' + Math.round(n).toLocaleString('ko-KR'); }
+function fmtNum(n) { return n === null || n === undefined ? '-' : Math.round(n).toLocaleString('ko-KR'); }
+function fmtDate(v) { return v ? new Date(v).toLocaleString('ko-KR') : '아직 동기화 안 됨'; }
+
+async function loadAccounts() {
+  const listEl = document.getElementById('accountList');
+  const res = await fetch('/api/ad-accounts');
+  const accounts = await res.json();
+  if (!res.ok) { listEl.innerHTML = `<p class="text-sm text-rose-500">${accounts.error}</p>`; return; }
+  if (!accounts.length) {
+    listEl.innerHTML = '<div class="bg-white rounded-2xl border border-slate-100 p-10 text-center text-sm text-slate-400">아직 연동된 계정이 없습니다.</div>';
+    return;
+  }
+
+  listEl.innerHTML = accounts.map((a) => `
+    <div class="bg-white rounded-2xl border border-slate-100 p-5" data-account-card="${a.id}">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <p class="font-bold flex items-center gap-2">${a.name} <span class="text-xs font-semibold text-slate-400">${CHANNEL_LABEL[a.channel]}</span></p>
+          <p class="text-xs text-slate-400 mt-1">마지막 동기화: ${fmtDate(a.lastSyncedAt)}</p>
+          ${a.lastError ? `<p class="text-xs text-rose-500 mt-1">${a.lastError}</p>` : ''}
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          ${STATUS_BADGE[a.status] || ''}
+          <input type="date" class="sync-since text-xs border border-slate-200 rounded-lg px-2 py-1.5" data-id="${a.id}" title="시작일 (비우면 최근 7일)"/>
+          <input type="date" class="sync-until text-xs border border-slate-200 rounded-lg px-2 py-1.5" data-id="${a.id}" title="종료일 (비우면 오늘)"/>
+          <button class="sync-btn text-xs font-semibold border border-slate-300 rounded-lg px-3 py-1.5 hover:border-brand-500 hover:text-brand-600" data-id="${a.id}">지금 동기화</button>
+          <button class="toggle-metrics-btn text-xs font-semibold border border-slate-300 rounded-lg px-3 py-1.5 hover:border-brand-500 hover:text-brand-600" data-id="${a.id}">성과 보기</button>
+          <button class="delete-btn text-xs font-semibold text-slate-400 hover:text-rose-500" data-id="${a.id}">삭제</button>
+        </div>
+      </div>
+      <div class="metrics-panel hidden mt-4 pt-4 border-t border-slate-100" data-metrics-panel="${a.id}"></div>
+    </div>
+  `).join('');
+
+  listEl.querySelectorAll('.sync-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.id;
+      const since = document.querySelector(`.sync-since[data-id="${id}"]`).value || undefined;
+      const until = document.querySelector(`.sync-until[data-id="${id}"]`).value || undefined;
+      btn.disabled = true;
+      btn.textContent = '동기화 중... (기간이 길수록 오래 걸릴 수 있습니다)';
+      try {
+        const res = await fetch(`/api/ad-accounts/${id}/sync`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ since, until }),
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || '동기화 실패');
+        alert(`동기화 완료: ${result.rows}건 저장됨`);
+        loadAccounts();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '지금 동기화';
+      }
+    });
+  });
+
+  listEl.querySelectorAll('.delete-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('이 연동을 삭제할까요? 저장된 성과 데이터도 함께 삭제됩니다.')) return;
+      await fetch(`/api/ad-accounts/${btn.dataset.id}`, { method: 'DELETE' });
+      loadAccounts();
+    });
+  });
+
+  listEl.querySelectorAll('.toggle-metrics-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const panel = document.querySelector(`[data-metrics-panel="${btn.dataset.id}"]`);
+      const isHidden = panel.classList.contains('hidden');
+      if (!isHidden) { panel.classList.add('hidden'); return; }
+      panel.innerHTML = '<p class="text-xs text-slate-400">불러오는 중...</p>';
+      panel.classList.remove('hidden');
+      const res = await fetch(`/api/ad-accounts/${btn.dataset.id}/metrics?days=400`);
+      const rows = await res.json();
+      if (!res.ok) { panel.innerHTML = `<p class="text-xs text-rose-500">${rows.error}</p>`; return; }
+      if (!rows.length) { panel.innerHTML = '<p class="text-xs text-slate-400">최근 30일간 수집된 데이터가 없습니다. "지금 동기화"를 눌러보세요.</p>'; return; }
+      panel.innerHTML = `
+        <table class="w-full text-sm">
+          <thead><tr class="text-xs text-slate-400 border-b border-slate-100">
+            <th class="text-left px-2 py-1.5 font-semibold">캠페인</th>
+            <th class="text-right px-2 py-1.5 font-semibold">비용</th>
+            <th class="text-right px-2 py-1.5 font-semibold">노출</th>
+            <th class="text-right px-2 py-1.5 font-semibold">클릭</th>
+            <th class="text-right px-2 py-1.5 font-semibold">CPC</th>
+            <th class="text-right px-2 py-1.5 font-semibold">CTR</th>
+          </tr></thead>
+          <tbody>
+            ${rows.map((r) => `
+              <tr class="border-b border-slate-50">
+                <td class="px-2 py-1.5">${r.external_campaign_name || r.external_campaign_id}</td>
+                <td class="px-2 py-1.5 text-right">${fmtWon(r.cost)}</td>
+                <td class="px-2 py-1.5 text-right">${fmtNum(r.impressions)}</td>
+                <td class="px-2 py-1.5 text-right">${fmtNum(r.clicks)}</td>
+                <td class="px-2 py-1.5 text-right">${r.cpc !== null ? fmtWon(r.cpc) : '-'}</td>
+                <td class="px-2 py-1.5 text-right">${r.ctr !== null ? r.ctr + '%' : '-'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    });
+  });
+}
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await fetch('/api/logout', { method: 'POST' });
+  window.location.href = '/login.html';
+});
+
+(async function init() {
+  const res = await fetch('/api/me');
+  if (!res.ok) { window.location.href = '/login.html'; return; }
+  const user = await res.json();
+  document.getElementById('userGreeting').textContent = user.name + '님';
+  loadAccounts();
+})();
+</script>
+</body>
+</html>

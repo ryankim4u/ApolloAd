@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 콘텐츠 추천 | Apollo Ad</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50: '#f2f1ff', 100: '#e6e4ff', 200: '#cfc9ff', 300: '#aca1ff',
+            400: '#8f7dff', 500: '#6f56fb', 600: '#4d38ec', 700: '#3f2cc9',
+            800: '#33259e', 900: '#221a66'
+          },
+          ink: { 900: '#0d0e26' }
+        },
+        fontFamily: { sans: ['Pretendard', 'Noto Sans KR', 'sans-serif'] },
+        boxShadow: { soft: '0 20px 60px -20px rgba(77,56,236,0.35)' }
+      }
+    }
+  }
+</script>
+</head>
+<body class="text-ink-900 antialiased bg-slate-50 min-h-screen" style="font-family:'Pretendard','Noto Sans KR',sans-serif;">
+
+<header class="bg-white border-b border-slate-100">
+  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+    <a href="/dashboard.html" class="flex items-center gap-2">
+      <svg width="26" height="26" viewBox="0 0 30 30" fill="none">
+        <circle cx="15" cy="15" r="13" stroke="#4d38ec" stroke-width="2"/>
+        <ellipse cx="15" cy="15" rx="13" ry="5.5" stroke="#8f7dff" stroke-width="1.6"/>
+        <circle cx="15" cy="15" r="3" fill="#4d38ec"/>
+      </svg>
+      <span class="text-lg font-extrabold tracking-tight">Apollo <span class="text-brand-600">Ad</span></span>
+    </a>
+    <nav class="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-600">
+      <a href="/dashboard.html">대시보드</a>
+      <a href="/insights.html">성과 리포트</a>
+      <a href="/segments.html">AI 세그먼트</a>
+      <a href="/content.html" class="text-ink-900 font-semibold">AI 콘텐츠 추천</a>
+      <a href="/ad-accounts.html">광고 채널 연동</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <span id="userGreeting" class="text-sm text-slate-500"></span>
+      <button id="logoutBtn" class="text-sm font-semibold border border-slate-300 rounded-lg px-4 py-2 hover:border-brand-500 hover:text-brand-600 transition">로그아웃</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-6 py-10">
+  <div class="mb-8">
+    <p class="inline-block text-xs font-bold tracking-wide text-brand-700 bg-brand-100 rounded-full px-3 py-1 mb-3">Instagram 맞춤형 콘텐츠 추천</p>
+    <h1 class="text-2xl font-extrabold">과거 게시물을 분석해 유사 콘텐츠를 추천하고, 새 아이디어의 예상 성과를 미리 확인하세요</h1>
+    <p class="mt-2 text-sm text-slate-500 leading-relaxed">
+      캡션(문구) 텍스트를 TF-IDF로 벡터화하고 코사인 유사도로 비슷한 과거 게시물을 찾아냅니다.
+      유사 게시물들의 실제 좋아요/저장/전환율을 참고해 새 콘텐츠의 성과를 가늠할 수 있습니다.
+    </p>
+  </div>
+
+  <!-- ===================== NEW ANALYSIS ===================== -->
+  <div class="bg-white rounded-2xl border border-slate-100 p-6 mb-8">
+    <div class="grid md:grid-cols-2 gap-6">
+      <div>
+        <p class="text-sm font-bold mb-2">1. 게시물 이력 업로드</p>
+        <p class="text-xs text-slate-500 mb-3 leading-relaxed">
+          CSV에는 최소 <b>Caption</b> 컬럼이 필요합니다. Impressions/Saves/Comments/Shares/Likes/Profile Visits/Follows/Conversion Rate/Hashtags가 있으면 더 정확한 성과 비교가 가능합니다.
+          <a href="/sample_instagram_posts.csv" download class="text-brand-600 font-semibold hover:underline">샘플 CSV 내려받기</a>
+        </p>
+        <form id="uploadForm" class="flex flex-col gap-3">
+          <input id="csvFile" type="file" accept=".csv" required class="text-sm border border-slate-200 rounded-lg px-3 py-2.5"/>
+          <button type="submit" class="bg-brand-600 text-white font-semibold py-2.5 rounded-lg hover:bg-brand-700 transition">분석 시작</button>
+        </form>
+      </div>
+      <div class="border-l border-slate-100 pl-6 flex flex-col">
+        <p class="text-sm font-bold mb-2">2. 샘플 데이터로 바로 체험하기</p>
+        <p class="text-xs text-slate-500 mb-3 leading-relaxed">
+          데이터 사이언스/마케팅 주제의 실제 Instagram 게시물 176개로 추천 결과를 바로 확인할 수 있습니다.
+        </p>
+        <button id="sampleBtn" class="mt-auto border border-brand-500 text-brand-600 font-semibold py-2.5 rounded-lg hover:bg-brand-50 transition">샘플 데이터로 체험하기</button>
+      </div>
+    </div>
+    <p id="jobError" class="hidden mt-4 text-sm font-semibold text-rose-500"></p>
+  </div>
+
+  <!-- ===================== QUERY ===================== -->
+  <div id="querySection" class="hidden bg-white rounded-2xl border border-slate-100 p-6 mb-8">
+    <p class="text-sm font-bold mb-1">새 콘텐츠 아이디어의 예상 성과 확인하기</p>
+    <p class="text-xs text-slate-500 mb-3">작성 중인 캡션(문구) 초안을 입력하면, 과거 게시물 중 가장 비슷한 글들과 그 실제 성과를 근거로 예상 성과를 계산합니다.</p>
+    <div class="flex flex-col sm:flex-row gap-3">
+      <textarea id="queryInput" rows="2" placeholder="예: Here are some of the best data science project ideas for beginners..." class="flex-1 border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"></textarea>
+      <button id="queryBtn" class="bg-brand-600 text-white font-semibold px-6 py-2.5 rounded-lg hover:bg-brand-700 transition self-start">예상 성과 확인</button>
+    </div>
+    <div id="queryResult" class="hidden mt-5"></div>
+  </div>
+
+  <!-- ===================== POSTS ===================== -->
+  <div id="postsSection" class="hidden">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-bold">게시물 &amp; 추천 콘텐츠</h2>
+      <span id="resultMeta" class="text-xs text-slate-400"></span>
+    </div>
+    <div id="postGrid" class="grid md:grid-cols-2 gap-4 mb-5"></div>
+    <div class="flex items-center justify-between text-xs text-slate-500">
+      <span id="pageInfo"></span>
+      <div class="flex gap-2">
+        <button id="prevPageBtn" class="border border-slate-200 rounded px-3 py-1.5 font-semibold hover:bg-slate-50">이전</button>
+        <button id="nextPageBtn" class="border border-slate-200 rounded px-3 py-1.5 font-semibold hover:bg-slate-50">다음</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== HISTORY ===================== -->
+  <div class="mt-10">
+    <h2 class="text-lg font-bold mb-4">지난 분석 기록</h2>
+    <div id="jobList" class="bg-white rounded-2xl border border-slate-100 divide-y divide-slate-100">
+      <p class="px-5 py-8 text-sm text-slate-400 text-center">불러오는 중...</p>
+    </div>
+  </div>
+</main>
+
+<script>
+function fmtNum(n) { return n === null || n === undefined ? '-' : Math.round(n).toLocaleString('ko-KR'); }
+function truncate(s, n) { return (s || '').length > n ? s.slice(0, n) + '…' : (s || ''); }
+
+let currentJob = null;
+let currentPage = 1;
+
+function statChip(label, value) {
+  return `<span class="text-[11px] bg-slate-100 rounded-full px-2 py-0.5">${label} ${fmtNum(value)}</span>`;
+}
+
+function renderPostCard(post) {
+  const recs = (post.recommendations || []).filter(Boolean);
+  return `
+    <div class="bg-white rounded-2xl border border-slate-100 p-5">
+      <p class="text-sm leading-relaxed">${truncate(post.caption, 140)}</p>
+      <div class="flex flex-wrap gap-1.5 mt-3">
+        ${statChip('❤ 좋아요', post.likes)}
+        ${statChip('🔖 저장', post.saves)}
+        ${statChip('💬 댓글', post.comments)}
+        ${statChip('↗ 공유', post.shares)}
+        ${statChip('전환율', post.conversion_rate)}%
+      </div>
+      ${recs.length ? `
+        <div class="mt-4 pt-4 border-t border-slate-100">
+          <p class="text-xs font-bold text-slate-500 mb-2">유사 콘텐츠 추천</p>
+          <div class="flex flex-col gap-2">
+            ${recs.map((r) => `
+              <div class="flex items-center justify-between gap-3 text-xs bg-slate-50 rounded-lg px-3 py-2">
+                <span class="truncate flex-1">${truncate(r.caption, 60)}</span>
+                <span class="shrink-0 text-brand-600 font-semibold">유사도 ${(r.score * 100).toFixed(0)}% · ❤${fmtNum(r.likes)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+async function loadJobDetail(jobId, page = 1) {
+  currentJob = jobId;
+  currentPage = page;
+  document.getElementById('postsSection').classList.remove('hidden');
+  document.getElementById('querySection').classList.remove('hidden');
+  document.getElementById('postGrid').innerHTML = '<p class="text-sm text-slate-400 col-span-2 text-center py-10">불러오는 중...</p>';
+
+  const res = await fetch(`/api/content/${jobId}?page=${page}`);
+  const data = await res.json();
+  if (!res.ok) { document.getElementById('postGrid').innerHTML = `<p class="text-sm text-rose-500 col-span-2">${data.error}</p>`; return; }
+
+  document.getElementById('resultMeta').textContent = `${data.sourceName} · 게시물 ${fmtNum(data.rowCount)}개`;
+  document.getElementById('postGrid').innerHTML = data.posts.map(renderPostCard).join('');
+
+  const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize));
+  document.getElementById('pageInfo').textContent = `${data.page} / ${totalPages} 페이지 (총 ${fmtNum(data.total)}개, 좋아요순)`;
+  document.getElementById('prevPageBtn').disabled = data.page <= 1;
+  document.getElementById('nextPageBtn').disabled = data.page >= totalPages;
+
+  document.getElementById('querySection').scrollIntoView({ behavior: 'smooth' });
+}
+
+document.getElementById('prevPageBtn').addEventListener('click', () => { if (currentPage > 1) loadJobDetail(currentJob, currentPage - 1); });
+document.getElementById('nextPageBtn').addEventListener('click', () => loadJobDetail(currentJob, currentPage + 1));
+
+document.getElementById('queryBtn').addEventListener('click', async () => {
+  const caption = document.getElementById('queryInput').value.trim();
+  if (!caption || !currentJob) return;
+  const btn = document.getElementById('queryBtn');
+  btn.disabled = true;
+  btn.textContent = '계산 중...';
+  try {
+    const res = await fetch(`/api/content/${currentJob}/query`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ caption }),
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || '계산에 실패했습니다.');
+
+    const box = document.getElementById('queryResult');
+    box.classList.remove('hidden');
+    const p = result.predictedEngagement;
+    box.innerHTML = `
+      <div class="grid sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+        <div class="bg-brand-50 rounded-xl p-3 text-center"><p class="text-[11px] text-slate-500">예상 좋아요</p><p class="font-extrabold text-brand-600">${fmtNum(p.likes)}</p></div>
+        <div class="bg-brand-50 rounded-xl p-3 text-center"><p class="text-[11px] text-slate-500">예상 저장</p><p class="font-extrabold text-brand-600">${fmtNum(p.saves)}</p></div>
+        <div class="bg-brand-50 rounded-xl p-3 text-center"><p class="text-[11px] text-slate-500">예상 댓글</p><p class="font-extrabold text-brand-600">${fmtNum(p.comments)}</p></div>
+        <div class="bg-brand-50 rounded-xl p-3 text-center"><p class="text-[11px] text-slate-500">예상 공유</p><p class="font-extrabold text-brand-600">${fmtNum(p.shares)}</p></div>
+        <div class="bg-brand-50 rounded-xl p-3 text-center"><p class="text-[11px] text-slate-500">예상 노출</p><p class="font-extrabold text-brand-600">${fmtNum(p.impressions)}</p></div>
+        <div class="bg-brand-50 rounded-xl p-3 text-center"><p class="text-[11px] text-slate-500">예상 전환율</p><p class="font-extrabold text-brand-600">${p.conversionRate}%</p></div>
+      </div>
+      <p class="text-xs font-bold text-slate-500 mb-2">근거가 된 유사 게시물 (${result.similarPosts.length}개)</p>
+      <div class="flex flex-col gap-2">
+        ${result.similarPosts.map((s) => `
+          <div class="flex items-center justify-between gap-3 text-xs bg-slate-50 rounded-lg px-3 py-2">
+            <span class="truncate flex-1">${truncate(s.caption, 90)}</span>
+            <span class="shrink-0 text-brand-600 font-semibold">유사도 ${(s.similarity * 100).toFixed(0)}% · ❤${fmtNum(s.likes)}</span>
+          </div>
+        `).join('') || '<p class="text-xs text-slate-400">유사한 과거 게시물을 찾지 못했습니다. 다른 문구로 시도해보세요.</p>'}
+      </div>
+    `;
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '예상 성과 확인';
+  }
+});
+
+function showError(message) {
+  const el = document.getElementById('jobError');
+  el.textContent = message;
+  el.classList.remove('hidden');
+}
+
+document.getElementById('sampleBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('sampleBtn');
+  document.getElementById('jobError').classList.add('hidden');
+  btn.disabled = true;
+  btn.textContent = '분석 중... (수 초 소요될 수 있습니다)';
+  try {
+    const res = await fetch('/api/content/sample', { method: 'POST' });
+    const job = await res.json();
+    if (!res.ok) throw new Error(job.error || '분석에 실패했습니다.');
+    await loadJobDetail(job.id);
+    loadJobList();
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '샘플 데이터로 체험하기';
+  }
+});
+
+document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fileInput = document.getElementById('csvFile');
+  if (!fileInput.files.length) return;
+  document.getElementById('jobError').classList.add('hidden');
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = '분석 중... (수 초 소요될 수 있습니다)';
+
+  const formData = new FormData();
+  formData.append('file', fileInput.files[0]);
+
+  try {
+    const res = await fetch('/api/content/upload', { method: 'POST', body: formData });
+    const job = await res.json();
+    if (!res.ok) throw new Error(job.error || '분석에 실패했습니다.');
+    await loadJobDetail(job.id);
+    loadJobList();
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '분석 시작';
+  }
+});
+
+async function loadJobList() {
+  const listEl = document.getElementById('jobList');
+  try {
+    const res = await fetch('/api/content');
+    const jobs = await res.json();
+    if (!res.ok) throw new Error(jobs.error || '불러오기 실패');
+    if (!jobs.length) {
+      listEl.innerHTML = '<p class="px-5 py-8 text-sm text-slate-400 text-center">아직 분석 기록이 없습니다.</p>';
+      return;
+    }
+    listEl.innerHTML = jobs.map((j) => `
+      <div class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+        <button class="job-open text-left" data-id="${j.id}">
+          <p class="font-semibold text-sm">${j.source_name}</p>
+          <p class="text-xs text-slate-400 mt-1">게시물 ${fmtNum(j.row_count)}개 · ${new Date(j.created_at).toLocaleString('ko-KR')}</p>
+        </button>
+        <button class="job-delete text-xs text-slate-400 hover:text-rose-500 font-semibold" data-id="${j.id}">삭제</button>
+      </div>
+    `).join('');
+    listEl.querySelectorAll('.job-open').forEach((btn) => {
+      btn.addEventListener('click', () => loadJobDetail(btn.dataset.id));
+    });
+    listEl.querySelectorAll('.job-delete').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('이 분석 기록을 삭제할까요?')) return;
+        await fetch(`/api/content/${btn.dataset.id}`, { method: 'DELETE' });
+        loadJobList();
+      });
+    });
+  } catch (err) {
+    listEl.innerHTML = `<p class="px-5 py-8 text-sm text-rose-500 text-center">${err.message}</p>`;
+  }
+}
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await fetch('/api/logout', { method: 'POST' });
+  window.location.href = '/login.html';
+});
+
+(async function init() {
+  const res = await fetch('/api/me');
+  if (!res.ok) { window.location.href = '/login.html'; return; }
+  const user = await res.json();
+  document.getElementById('userGreeting').textContent = user.name + '님';
+  loadJobList();
+})();
+</script>
+</body>
+</html>

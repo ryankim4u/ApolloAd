@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Apollo MI | Apollo Ad</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50: '#f2f1ff', 100: '#e6e4ff', 200: '#cfc9ff', 300: '#aca1ff',
+            400: '#8f7dff', 500: '#6f56fb', 600: '#4d38ec', 700: '#3f2cc9',
+            800: '#33259e', 900: '#221a66'
+          },
+          ink: { 900: '#0d0e26' }
+        },
+        fontFamily: { sans: ['Pretendard', 'Noto Sans KR', 'sans-serif'] }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Pretendard', 'Noto Sans KR', sans-serif; }
+  .icon-rail-btn { width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; transition: background-color .15s, color .15s; }
+  .icon-rail-btn:hover { background-color: rgba(255,255,255,0.1); color: #fff; }
+  .page-link { width: 100%; text-align: left; padding: 0.375rem 0.75rem; border-radius: 0.5rem; color: #475569; transition: background-color .15s; }
+  .page-link:hover { background-color: #f8fafc; }
+  .page-link.active { background-color: #f2f1ff; color: #4d38ec; font-weight: 600; }
+  .icon-btn-sm { width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; color: #64748b; transition: background-color .15s; }
+  .icon-btn-sm:hover { background-color: #f1f5f9; }
+  table th, table td { white-space: nowrap; }
+</style>
+</head>
+<body class="text-ink-900 antialiased">
+
+<div class="h-screen flex overflow-hidden">
+  <!-- ===================== ICON RAIL ===================== -->
+  <aside class="w-16 bg-ink-900 flex flex-col items-center py-4 gap-1.5 text-white/50 shrink-0">
+    <a href="/" class="mb-3">
+      <svg width="26" height="26" viewBox="0 0 30 30" fill="none">
+        <circle cx="15" cy="15" r="13" stroke="#8f7dff" stroke-width="2"/>
+        <ellipse cx="15" cy="15" rx="13" ry="5.5" stroke="#aca1ff" stroke-width="1.6"/>
+        <circle cx="15" cy="15" r="3" fill="#8f7dff"/>
+      </svg>
+    </a>
+    <button class="icon-rail-btn bg-white/10 text-white" title="대시보드">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+    </button>
+    <button class="icon-rail-btn" title="데이터 연결" onclick="notReady('데이터 연결')">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2a4 4 0 014 4v1a4 4 0 01-8 0V6a4 4 0 014-4zM6 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/></svg>
+    </button>
+    <a href="/dashboard.html" class="icon-rail-btn" title="캠페인">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
+    </a>
+    <button class="icon-rail-btn" title="알림" onclick="notReady('알림')">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+    </button>
+    <a href="/segments.html" class="icon-rail-btn relative" title="AI 세그먼트">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg>
+      <span class="absolute -top-1 -right-1 text-[7px] font-bold bg-brand-500 text-white rounded px-1 leading-tight">BETA</span>
+    </a>
+    <div class="flex-1"></div>
+    <button class="icon-rail-btn" title="가이드북" onclick="notReady('가이드북')">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 016.5 17H20M4 4.5A2.5 2.5 0 016.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15z"/></svg>
+    </button>
+    <button class="icon-rail-btn" title="설정" onclick="notReady('설정')">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09A1.65 1.65 0 0015 4.6a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9c.36.19.76.29 1.16.29H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </button>
+    <div id="accountAvatar" class="w-8 h-8 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center mb-1">-</div>
+  </aside>
+
+  <!-- ===================== PAGE LIST SIDEBAR ===================== -->
+  <aside id="pageListAside" class="w-64 bg-white border-r border-slate-100 flex flex-col shrink-0">
+    <div class="px-4 py-3 border-b border-slate-100">
+      <p id="workspaceName" class="font-bold text-sm">-</p>
+    </div>
+    <div class="flex border-b border-slate-100 text-xs font-semibold">
+      <button class="flex-1 py-2.5 text-brand-600 border-b-2 border-brand-600">페이지 목록</button>
+      <button class="flex-1 py-2.5 text-slate-400" onclick="notReady('위젯 목록')">위젯 목록</button>
+    </div>
+    <div class="p-3">
+      <input placeholder="검색" class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-brand-500"/>
+    </div>
+    <nav class="flex-1 overflow-y-auto px-3 pb-4 text-sm">
+      <p class="text-xs font-semibold text-slate-400 px-2 mb-2">팀스페이스</p>
+      <div class="flex items-center gap-2 px-2 py-1.5 font-semibold text-ink-900 text-sm">
+        <svg class="w-4 h-4 text-brand-500" viewBox="0 0 24 24" fill="currentColor"><path d="M3 12l9-9 9 9h-3v8h-4v-5H10v5H6v-8z"/></svg>
+        General
+      </div>
+      <div class="ml-4 mt-1 flex flex-col gap-0.5">
+        <button class="page-link" data-view="campaigns">Apollo view</button>
+        <button class="page-link" data-view="campaigns">Apollo view (1)</button>
+        <button class="page-link" data-view="creatives">Creatives</button>
+        <button class="page-link" data-view="audience">Audience</button>
+        <button class="page-link" data-view="overview">Overview</button>
+        <button class="page-link" data-view="keywords">Keywords</button>
+        <button class="page-link" data-view="channels">Campaigns</button>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="flex-1 flex flex-col overflow-hidden min-w-0">
+    <div class="h-14 border-b border-slate-100 bg-white flex items-center justify-between px-5 shrink-0">
+      <div class="flex items-center gap-2">
+        <button id="collapseBtn" class="icon-btn-sm" title="사이드바 접기">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+        </button>
+        <select id="rangeSelect" class="text-sm font-semibold border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-brand-500">
+          <option value="7d">지난 7일간</option>
+          <option value="30d" selected>지난 30일간</option>
+          <option value="90d">지난 90일간</option>
+          <option value="1y">지난 1년간</option>
+        </select>
+        <button class="icon-btn-sm" title="필터" onclick="notReady('필터')">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h16l-6 8v6l-4 2v-8z"/></svg>
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button class="flex items-center gap-1.5 text-sm font-semibold bg-emerald-50 text-emerald-600 rounded-lg px-3 py-1.5" onclick="notReady('페이지 저장')">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+          페이지 저장
+        </button>
+        <button class="icon-btn-sm" title="공유" onclick="notReady('공유')">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-3.9M8.6 13.5l6.8 3.9"/></svg>
+        </button>
+        <button id="refreshBtn" class="icon-btn-sm" title="새로고침">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5"/></svg>
+        </button>
+        <button class="icon-btn-sm bg-brand-100 text-brand-600" title="AI" onclick="notReady('AI 위젯 생성')">✦</button>
+        <button class="bg-brand-600 text-white text-sm font-semibold rounded-lg px-4 py-1.5 hover:bg-brand-700 transition" onclick="notReady('위젯 추가')">위젯 추가</button>
+      </div>
+    </div>
+
+    <div id="viewContent" class="flex-1 overflow-y-auto p-6 bg-slate-50">
+      <p class="text-sm text-slate-400 text-center py-20">불러오는 중...</p>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ============ ICONS / LABELS ============ */
+const CHANNEL_ICON = {
+  facebook: '<svg width="14" height="14" viewBox="0 0 24 24" fill="#1877F2"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.91h-2.34V22c4.78-.79 8.44-4.94 8.44-9.94z"/></svg>',
+  instagram: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E1306C" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="17.6" cy="6.4" r="1.1" fill="#E1306C" stroke="none"/></svg>',
+};
+const CHANNEL_LABEL = { facebook: '메타 (Facebook)', instagram: '메타 (Instagram)' };
+const GENDER_LABEL = { male: '남성', female: '여성', unknown: '알 수 없는 성별 (메타 광고)' };
+const CAMPAIGN_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6f56fb" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>';
+const PIE_COLORS = ['#4d38ec', '#6f56fb', '#8f7dff', '#aca1ff', '#cfc9ff', '#38bdf8', '#34d399', '#fbbf24', '#fb7185', '#a78bfa', '#f472b6', '#facc15', '#22d3ee', '#f97316'];
+
+/* ============ FORMATTERS ============ */
+function fmtWon(n) { return n === null || n === undefined ? '-' : '₩' + Math.round(n).toLocaleString('ko-KR'); }
+function fmtNum(n) { return n === null || n === undefined ? '-' : Math.round(n).toLocaleString('ko-KR'); }
+function fmtPct(n) { return n === null || n === undefined ? '-' : n + '%'; }
+function statusBadge(status) {
+  return status === 'active'
+    ? '<span class="text-[11px] font-semibold text-emerald-600">● 진행중</span>'
+    : '<span class="text-[11px] font-semibold text-slate-400">■ 종료됨</span>';
+}
+function metricsHeadCells() {
+  return `
+    <th class="text-right px-3 py-2 font-semibold">광고 비용</th>
+    <th class="text-right px-3 py-2 font-semibold">노출</th>
+    <th class="text-right px-3 py-2 font-semibold">링크 클릭</th>
+    <th class="text-right px-3 py-2 font-semibold">CPC</th>
+    <th class="text-right px-3 py-2 font-semibold">CTR</th>
+    <th class="text-right px-3 py-2 font-semibold">CPM</th>
+  `;
+}
+function metricsCells(row) {
+  return `
+    <td class="text-right px-3 py-2.5">${row.spend ? fmtWon(row.spend) : '-'}</td>
+    <td class="text-right px-3 py-2.5">${row.impressions ? fmtNum(row.impressions) : '-'}</td>
+    <td class="text-right px-3 py-2.5">${row.clicks || '-'}</td>
+    <td class="text-right px-3 py-2.5">${row.cpc !== null && row.cpc !== undefined ? fmtWon(row.cpc) : '-'}</td>
+    <td class="text-right px-3 py-2.5">${row.ctr !== null && row.ctr !== undefined ? fmtPct(row.ctr) : '-'}</td>
+    <td class="text-right px-3 py-2.5">${row.cpm !== null && row.cpm !== undefined ? fmtWon(row.cpm) : '-'}</td>
+  `;
+}
+
+/* ============ CHARTS (pure SVG / CSS, no external lib) ============ */
+function renderBarChart(buckets) {
+  const width = 900, height = 220;
+  if (!buckets.length) return '<p class="text-sm text-slate-400 py-20 text-center">데이터가 없습니다.</p>';
+  const max = Math.max(...buckets.map((b) => b.clicks), 1);
+  const gap = width / buckets.length;
+  const barWidth = Math.max(2, gap * 0.6);
+  const bars = buckets.map((b, i) => {
+    const h = (b.clicks / max) * (height - 30);
+    const x = i * gap + (gap - barWidth) / 2;
+    const y = height - 30 - h;
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="#6f56fb"/>`;
+  }).join('');
+  const labelEvery = Math.max(1, Math.ceil(buckets.length / 8));
+  const labels = buckets.map((b, i) => i % labelEvery === 0
+    ? `<text x="${(i * gap + gap / 2).toFixed(1)}" y="${height - 8}" font-size="10" fill="#94a3b8" text-anchor="middle">${b.date.slice(5)}</text>`
+    : '').join('');
+  return `<svg viewBox="0 0 ${width} ${height}" class="w-full h-56">${bars}${labels}</svg>`;
+}
+
+function renderSparkline(series, key) {
+  const width = 140, height = 44;
+  if (!series.length) return `<svg viewBox="0 0 ${width} ${height}" class="w-full h-11"></svg>`;
+  const values = series.map((s) => Number(s[key]) || 0);
+  const max = Math.max(...values, 1);
+  const min = Math.min(...values, 0);
+  const range = max - min || 1;
+  const stepX = width / Math.max(1, values.length - 1);
+  const points = values.map((v, i) => `${(i * stepX).toFixed(1)},${(height - ((v - min) / range) * height).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${width} ${height}" class="w-full h-11"><polyline points="${points}" fill="none" stroke="#4d38ec" stroke-width="2"/></svg>`;
+}
+
+function renderPie(items) {
+  const total = items.reduce((s, d) => s + d.value, 0) || 1;
+  let acc = 0;
+  const stops = items.map((d, i) => {
+    const pct = (d.value / total) * 100;
+    const start = acc;
+    acc += pct;
+    return `${PIE_COLORS[i % PIE_COLORS.length]} ${start.toFixed(2)}% ${acc.toFixed(2)}%`;
+  }).join(', ');
+  const legend = items.map((d, i) => `
+    <div class="flex items-center justify-between text-xs py-1 gap-2">
+      <span class="flex items-center gap-1.5 truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${PIE_COLORS[i % PIE_COLORS.length]}"></span><span class="truncate">${d.label}</span></span>
+      <span class="font-semibold shrink-0">${(d.value / total * 100).toFixed(1)}%</span>
+    </div>
+  `).join('');
+  return `
+    <div class="w-36 h-36 rounded-full mx-auto shrink-0" style="background: conic-gradient(${stops})"></div>
+    <div class="mt-4 max-h-40 overflow-y-auto">${legend || '<p class="text-xs text-slate-400 text-center">데이터가 없습니다.</p>'}</div>
+  `;
+}
+
+/* ============ VIEW RENDERERS ============ */
+function sourceAggregateRow(summary, colspanBefore) {
+  return `
+    <tr class="bg-slate-50/60 text-xs text-slate-500 border-b border-slate-100">
+      <td class="px-3 py-2.5 flex items-center gap-1">소스 집계 <span class="text-slate-300">ⓘ</span></td>
+      ${'<td></td>'.repeat(colspanBefore)}
+      ${metricsCells(summary)}
+    </tr>
+  `;
+}
+
+function renderCampaignsView(data) {
+  const campaignRows = data.campaigns.map((c) => `
+    <tr class="border-b border-slate-50 hover:bg-slate-50">
+      <td class="px-3 py-2.5 font-medium"><span class="inline-flex items-center gap-1.5">${CAMPAIGN_ICON}${c.name}</span></td>
+      <td class="px-3 py-2.5">${statusBadge(c.status)}</td>
+      ${metricsCells(c)}
+    </tr>
+  `).join('');
+
+  const adSetRows = data.adSets.map((s) => `
+    <tr class="border-b border-slate-50 hover:bg-slate-50">
+      <td class="px-3 py-2.5 font-medium"><span class="inline-flex items-center gap-1.5">${CHANNEL_ICON[s.channel]}${s.name}</span></td>
+      <td class="px-3 py-2.5">${statusBadge(s.status)}</td>
+      ${metricsCells(s)}
+    </tr>
+  `).join('');
+
+  return `
+    <div class="bg-white rounded-2xl border border-slate-100 mb-6 overflow-hidden">
+      <div class="flex items-center gap-2 px-5 py-3 border-b border-slate-100">
+        <span class="text-xs font-bold bg-slate-100 rounded px-2 py-1">테이블</span>
+        <span class="text-xs font-bold bg-brand-100 text-brand-600 rounded px-2 py-1">광고</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-xs text-slate-400 border-b border-slate-100">
+            <th class="text-left px-3 py-2 font-semibold">캠페인 &gt; 일별 데이터 &gt; 광고 세트 &gt; 광고 소재</th>
+            <th class="text-left px-3 py-2 font-semibold">상태</th>
+            ${metricsHeadCells()}
+          </tr></thead>
+          <tbody>
+            ${sourceAggregateRow(data.summary, 1)}
+            ${campaignRows}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden">
+      <div class="flex items-center gap-2 px-5 py-3 border-b border-slate-100">
+        <span class="text-xs font-bold bg-slate-100 rounded px-2 py-1">테이블</span>
+        <span class="text-xs font-bold bg-brand-100 text-brand-600 rounded px-2 py-1">광고</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-xs text-slate-400 border-b border-slate-100">
+            <th class="text-left px-3 py-2 font-semibold">광고 세트 &gt; 광고 소재</th>
+            <th class="text-left px-3 py-2 font-semibold">상태</th>
+            ${metricsHeadCells()}
+          </tr></thead>
+          <tbody>
+            ${sourceAggregateRow(data.summary, 1)}
+            ${adSetRows}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderChannelsView(data) {
+  const rows = data.channels.map((ch) => `
+    <tr class="border-b border-slate-50 hover:bg-slate-50">
+      <td class="px-3 py-2.5 font-medium"><span class="inline-flex items-center gap-1.5">${CHANNEL_ICON[ch.channel] || ''}${CHANNEL_LABEL[ch.channel] || ch.channel}</span></td>
+      ${metricsCells(ch)}
+    </tr>
+  `).join('');
+
+  return `
+    <div class="bg-white rounded-2xl border border-slate-100 p-5 mb-6">
+      <p class="text-sm font-bold mb-4">결과 grouped by 채널</p>
+      ${renderBarChart(data.timeseries)}
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-xs text-slate-400 border-b border-slate-100">
+            <th class="text-left px-3 py-2 font-semibold">채널 &gt; 캠페인 &gt; 광고 세트</th>
+            ${metricsHeadCells()}
+          </tr></thead>
+          <tbody>
+            ${sourceAggregateRow(data.summary, 0)}
+            ${rows}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderAudienceView(data) {
+  const genderRows = data.gender.map((g) => `
+    <tr class="border-b border-slate-50 hover:bg-slate-50">
+      <td class="px-3 py-2.5">${GENDER_LABEL[g.label] || g.label}</td>
+      ${metricsCells(g)}
+    </tr>
+  `).join('');
+
+  return `
+    <div class="grid md:grid-cols-3 gap-5 mb-6">
+      <div class="bg-white rounded-2xl border border-slate-100 p-5">
+        <p class="text-sm font-bold mb-3">광고 비용 grouped by 성별</p>
+        ${renderPie(data.gender.map((g) => ({ label: GENDER_LABEL[g.label] || g.label, value: g.spend })))}
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-100 p-5">
+        <p class="text-sm font-bold mb-3">광고 비용 grouped by 위치</p>
+        ${renderPie(data.region.map((r) => ({ label: r.label, value: r.spend })))}
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-100 p-5">
+        <p class="text-sm font-bold mb-3">광고 비용 grouped by 연령대</p>
+        ${renderPie(data.age.map((a) => ({ label: a.label, value: a.spend })))}
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-xs text-slate-400 border-b border-slate-100">
+            <th class="text-left px-3 py-2 font-semibold">성별</th>
+            ${metricsHeadCells()}
+          </tr></thead>
+          <tbody>
+            ${sourceAggregateRow(data.summary, 0)}
+            ${genderRows}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderCreativesView(data) {
+  const rows = data.creatives.map((cr) => `
+    <tr class="border-b border-slate-50 hover:bg-slate-50">
+      <td class="px-3 py-2.5">
+        <span class="inline-flex items-center gap-2">
+          <span class="w-8 h-8 rounded bg-gradient-to-br from-brand-300 to-brand-500 inline-block"></span>
+          <span class="font-medium">${cr.name}</span>
+        </span>
+      </td>
+      <td class="px-3 py-2.5 text-xs">${cr.status === 'active' ? '<span class="text-emerald-600 font-semibold">▶ 활성</span>' : '<span class="text-slate-400 font-semibold">❚❚ 비활성화됨</span>'}</td>
+      <td class="px-3 py-2.5">${CHANNEL_ICON[cr.channel] || ''}</td>
+      ${metricsCells(cr)}
+    </tr>
+  `).join('');
+
+  const cards = [
+    ['광고 비용', data.summary.spend, fmtWon, 'spend'],
+    ['노출', data.summary.impressions, fmtNum, 'impressions'],
+    ['링크 클릭', data.summary.clicks, fmtNum, 'clicks'],
+    ['CPC', data.summary.cpc, fmtWon, null],
+    ['CTR', data.summary.ctr, fmtPct, null],
+    ['CPM', data.summary.cpm, fmtWon, null],
+  ].map(([label, value, formatter, sparkKey]) => `
+    <div class="bg-white rounded-2xl border border-slate-100 p-4">
+      <p class="text-xs text-slate-400 font-semibold">${label}</p>
+      <p class="mt-1 text-lg font-extrabold">${formatter(value)}</p>
+      ${sparkKey ? renderSparkline(data.sparkline, sparkKey) : '<div class="h-11"></div>'}
+    </div>
+  `).join('');
+
+  return `
+    <div class="bg-white rounded-2xl border border-slate-100 mb-6 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-xs text-slate-400 border-b border-slate-100">
+            <th class="text-left px-3 py-2 font-semibold">광고 소재</th>
+            <th class="text-left px-3 py-2 font-semibold">상태</th>
+            <th class="text-left px-3 py-2 font-semibold">채널</th>
+            ${metricsHeadCells()}
+          </tr></thead>
+          <tbody>
+            ${sourceAggregateRow(data.summary, 2)}
+            ${rows}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="text-sm font-bold mb-3">성과 추세</p>
+    <div class="grid sm:grid-cols-3 lg:grid-cols-6 gap-4">${cards}</div>
+  `;
+}
+
+function renderOverviewView(data) {
+  const cards = [
+    ['광고 비용', data.summary.spend, fmtWon],
+    ['노출', data.summary.impressions, fmtNum],
+    ['링크 클릭', data.summary.clicks, fmtNum],
+    ['CPC', data.summary.cpc, fmtWon],
+    ['CTR', data.summary.ctr, fmtPct],
+    ['CPM', data.summary.cpm, fmtWon],
+  ].map(([label, value, formatter]) => `
+    <div class="bg-white rounded-2xl border border-slate-100 p-5">
+      <p class="text-xs text-slate-400 font-semibold">${label}</p>
+      <p class="mt-2 text-2xl font-extrabold">${formatter(value)}</p>
+    </div>
+  `).join('');
+
+  return `
+    <div class="grid sm:grid-cols-3 gap-4 mb-6">${cards}</div>
+    <div class="bg-white rounded-2xl border border-slate-100 p-5">
+      <p class="text-sm font-bold mb-4">결과 grouped by 채널</p>
+      ${renderBarChart(data.timeseries)}
+    </div>
+  `;
+}
+
+function renderKeywordsView() {
+  return `
+    <div class="bg-white rounded-2xl border border-slate-100 p-16 text-center text-slate-400 text-sm">
+      검색 키워드 리포트는 준비 중입니다.<br/>
+      SNS 채널 중심의 Apollo Ad는 우선 SNS 성과 리포트를 제공하고 있습니다.
+    </div>
+  `;
+}
+
+/* ============ VIEW ROUTING ============ */
+const VIEWS = {
+  campaigns: { endpoint: '/api/analytics/campaigns', render: renderCampaignsView },
+  channels: { endpoint: '/api/analytics/channels', render: renderChannelsView },
+  audience: { endpoint: '/api/analytics/audience', render: renderAudienceView },
+  creatives: { endpoint: '/api/analytics/creatives', render: renderCreativesView },
+  overview: { endpoint: '/api/analytics/channels', render: renderOverviewView },
+  keywords: { endpoint: null, render: renderKeywordsView },
+};
+
+let currentView = 'campaigns';
+let currentRange = '30d';
+
+async function loadView(viewKey) {
+  currentView = viewKey;
+  document.querySelectorAll('.page-link').forEach((el) => el.classList.toggle('active', el.dataset.view === viewKey));
+
+  const content = document.getElementById('viewContent');
+  content.innerHTML = '<p class="text-sm text-slate-400 text-center py-20">불러오는 중...</p>';
+  try {
+    const view = VIEWS[viewKey];
+    let data = {};
+    if (view.endpoint) {
+      const res = await fetch(`${view.endpoint}?range=${currentRange}`);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || '데이터를 불러오지 못했습니다.');
+      }
+      data = await res.json();
+    }
+    content.innerHTML = view.render(data);
+  } catch (err) {
+    content.innerHTML = `<p class="text-sm text-rose-500 text-center py-20">${err.message}</p>`;
+  }
+}
+
+document.querySelectorAll('.page-link').forEach((btn) => {
+  btn.addEventListener('click', () => loadView(btn.dataset.view));
+});
+document.getElementById('rangeSelect').addEventListener('change', (e) => {
+  currentRange = e.target.value;
+  loadView(currentView);
+});
+document.getElementById('refreshBtn').addEventListener('click', () => loadView(currentView));
+document.getElementById('collapseBtn').addEventListener('click', () => {
+  document.getElementById('pageListAside').classList.toggle('hidden');
+});
+
+function notReady(label) {
+  alert(label + ' 기능은 준비 중입니다.');
+}
+
+/* ============ AUTH + INIT ============ */
+(async function init() {
+  const meRes = await fetch('/api/me');
+  if (!meRes.ok) { window.location.href = '/login.html'; return; }
+  const user = await meRes.json();
+  document.getElementById('workspaceName').textContent = user.name;
+  document.getElementById('accountAvatar').textContent = user.name.slice(0, 1).toUpperCase();
+  document.getElementById('accountAvatar').title = user.name;
+  document.querySelector('.page-link').classList.add('active');
+  loadView('campaigns');
+})();
+</script>
+</body>
+</html>

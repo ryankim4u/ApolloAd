@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 고객 세그멘테이션 | Apollo Ad</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50: '#f2f1ff', 100: '#e6e4ff', 200: '#cfc9ff', 300: '#aca1ff',
+            400: '#8f7dff', 500: '#6f56fb', 600: '#4d38ec', 700: '#3f2cc9',
+            800: '#33259e', 900: '#221a66'
+          },
+          ink: { 900: '#0d0e26' }
+        },
+        fontFamily: { sans: ['Pretendard', 'Noto Sans KR', 'sans-serif'] },
+        boxShadow: { soft: '0 20px 60px -20px rgba(77,56,236,0.35)' }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Pretendard', 'Noto Sans KR', sans-serif; }
+</style>
+</head>
+<body class="text-ink-900 antialiased bg-slate-50 min-h-screen">
+
+<header class="bg-white border-b border-slate-100">
+  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+    <a href="/dashboard.html" class="flex items-center gap-2">
+      <svg width="26" height="26" viewBox="0 0 30 30" fill="none">
+        <circle cx="15" cy="15" r="13" stroke="#4d38ec" stroke-width="2"/>
+        <ellipse cx="15" cy="15" rx="13" ry="5.5" stroke="#8f7dff" stroke-width="1.6"/>
+        <circle cx="15" cy="15" r="3" fill="#4d38ec"/>
+      </svg>
+      <span class="text-lg font-extrabold tracking-tight">Apollo <span class="text-brand-600">Ad</span></span>
+    </a>
+    <nav class="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-600">
+      <a href="/dashboard.html">대시보드</a>
+      <a href="/insights.html">성과 리포트</a>
+      <a href="/segments.html" class="text-ink-900 font-semibold">AI 세그먼트</a>
+      <a href="/content.html">AI 콘텐츠 추천</a>
+      <a href="/ad-accounts.html">광고 채널 연동</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <span id="userGreeting" class="text-sm text-slate-500"></span>
+      <button id="logoutBtn" class="text-sm font-semibold border border-slate-300 rounded-lg px-4 py-2 hover:border-brand-500 hover:text-brand-600 transition">로그아웃</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-6 py-10">
+  <div class="mb-8">
+    <p class="inline-block text-xs font-bold tracking-wide text-brand-700 bg-brand-100 rounded-full px-3 py-1 mb-3">AI 오디언스 세그멘테이션</p>
+    <h1 class="text-2xl font-extrabold">고객 데이터를 업로드하면 AI가 자동으로 세그먼트를 나눠드립니다</h1>
+    <p class="mt-2 text-sm text-slate-500 leading-relaxed">
+      K-Means 비지도학습으로 소득·지출·구매 패턴이 비슷한 고객을 그룹으로 묶고, 세그먼트별 특징을 자동으로 요약합니다.<br/>
+      나눠진 세그먼트는 캠페인 만들기의 '타겟 고객' 설정에 참고해 활용하실 수 있습니다.
+    </p>
+  </div>
+
+  <!-- ===================== NEW ANALYSIS ===================== -->
+  <div class="bg-white rounded-2xl border border-slate-100 p-6 mb-8">
+    <div class="grid md:grid-cols-2 gap-6">
+      <div>
+        <p class="text-sm font-bold mb-2">1. 직접 업로드하기</p>
+        <p class="text-xs text-slate-500 mb-3 leading-relaxed">
+          CSV 파일에 다음 컬럼이 포함되어야 합니다: Income, Kidhome, Teenhome, Recency, MntWines, MntFruits,
+          MntMeatProducts, MntFishProducts, MntSweetProducts, MntGoldProds, NumDealsPurchases, NumWebPurchases,
+          NumCatalogPurchases, NumStorePurchases, NumWebVisitsMonth (Education, Marital_Status, Year_Birth, Dt_Customer는 있으면 더 정확해집니다).
+          <a href="/sample_customers.csv" download class="text-brand-600 font-semibold hover:underline">샘플 CSV 내려받기</a>
+        </p>
+        <form id="uploadForm" class="flex flex-col gap-3">
+          <input id="csvFile" type="file" accept=".csv" required class="text-sm border border-slate-200 rounded-lg px-3 py-2.5"/>
+          <div class="flex items-center gap-3">
+            <label class="text-sm font-semibold text-slate-600">세그먼트 개수(k)</label>
+            <select id="kSelectUpload" class="border border-slate-200 rounded-lg px-3 py-1.5 text-sm">
+              <option value="3">3</option><option value="4">4</option>
+              <option value="5" selected>5</option><option value="6">6</option>
+              <option value="7">7</option><option value="8">8</option>
+            </select>
+          </div>
+          <button type="submit" class="bg-brand-600 text-white font-semibold py-2.5 rounded-lg hover:bg-brand-700 transition">분석 시작</button>
+        </form>
+      </div>
+      <div class="border-l border-slate-100 pl-6 flex flex-col">
+        <p class="text-sm font-bold mb-2">2. 샘플 데이터로 바로 체험하기</p>
+        <p class="text-xs text-slate-500 mb-3 leading-relaxed">
+          2,200명 규모의 공개 리테일 고객 데이터셋으로 세그멘테이션을 바로 체험해볼 수 있습니다.
+        </p>
+        <div class="flex items-center gap-3 mb-3">
+          <label class="text-sm font-semibold text-slate-600">세그먼트 개수(k)</label>
+          <select id="kSelectSample" class="border border-slate-200 rounded-lg px-3 py-1.5 text-sm">
+            <option value="3">3</option><option value="4">4</option>
+            <option value="5" selected>5</option><option value="6">6</option>
+            <option value="7">7</option><option value="8">8</option>
+          </select>
+        </div>
+        <button id="sampleBtn" class="mt-auto border border-brand-500 text-brand-600 font-semibold py-2.5 rounded-lg hover:bg-brand-50 transition">샘플 데이터로 체험하기</button>
+      </div>
+    </div>
+    <p id="jobError" class="hidden mt-4 text-sm font-semibold text-rose-500"></p>
+  </div>
+
+  <!-- ===================== RESULT ===================== -->
+  <div id="resultSection" class="hidden mb-8">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-bold">분석 결과</h2>
+      <span id="resultMeta" class="text-xs text-slate-400"></span>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-5 mb-6">
+      <div class="bg-white rounded-2xl border border-slate-100 p-5 lg:col-span-2">
+        <p class="text-sm font-bold mb-3">엘보우 방법 (Elbow Method) - 적정 k 확인</p>
+        <div id="elbowChart"></div>
+        <p class="text-xs text-slate-400 mt-2">그래프가 완만해지기 시작하는 지점이 적정 세그먼트 개수입니다. 현재 선택: k=<span id="currentK"></span></p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-100 p-5">
+        <p class="text-sm font-bold mb-3">세그먼트 비중</p>
+        <div id="segmentPie"></div>
+      </div>
+    </div>
+
+    <div id="profileCards" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6"></div>
+
+    <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-100">
+        <p class="text-sm font-bold">고객 목록</p>
+        <select id="segmentFilter" class="border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold">
+          <option value="">전체 세그먼트</option>
+        </select>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-xs text-slate-400 border-b border-slate-100">
+            <th class="text-left px-3 py-2 font-semibold">고객 ID</th>
+            <th class="text-left px-3 py-2 font-semibold">세그먼트</th>
+            <th class="text-right px-3 py-2 font-semibold">소득</th>
+            <th class="text-right px-3 py-2 font-semibold">총 지출</th>
+            <th class="text-right px-3 py-2 font-semibold">나이</th>
+            <th class="text-left px-3 py-2 font-semibold">학력</th>
+            <th class="text-left px-3 py-2 font-semibold">결혼상태</th>
+          </tr></thead>
+          <tbody id="memberRows"></tbody>
+        </table>
+      </div>
+      <div class="flex items-center justify-between px-5 py-3 border-t border-slate-100 text-xs text-slate-500">
+        <span id="pageInfo"></span>
+        <div class="flex gap-2">
+          <button id="prevPageBtn" class="border border-slate-200 rounded px-3 py-1.5 font-semibold hover:bg-slate-50">이전</button>
+          <button id="nextPageBtn" class="border border-slate-200 rounded px-3 py-1.5 font-semibold hover:bg-slate-50">다음</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== HISTORY ===================== -->
+  <div>
+    <h2 class="text-lg font-bold mb-4">지난 분석 기록</h2>
+    <div id="jobList" class="bg-white rounded-2xl border border-slate-100 divide-y divide-slate-100">
+      <p class="px-5 py-8 text-sm text-slate-400 text-center">불러오는 중...</p>
+    </div>
+  </div>
+</main>
+
+<script>
+const PIE_COLORS = ['#4d38ec', '#6f56fb', '#8f7dff', '#aca1ff', '#cfc9ff', '#38bdf8', '#34d399', '#fbbf24'];
+
+function fmtWon(n) { return '₩' + Math.round(n).toLocaleString('ko-KR'); }
+function fmtNum(n) { return Math.round(n).toLocaleString('ko-KR'); }
+
+function renderPie(items) {
+  const total = items.reduce((s, d) => s + d.value, 0) || 1;
+  let acc = 0;
+  const stops = items.map((d, i) => {
+    const pct = (d.value / total) * 100;
+    const start = acc; acc += pct;
+    return `${PIE_COLORS[i % PIE_COLORS.length]} ${start.toFixed(2)}% ${acc.toFixed(2)}%`;
+  }).join(', ');
+  const legend = items.map((d, i) => `
+    <div class="flex items-center justify-between text-xs py-1 gap-2">
+      <span class="flex items-center gap-1.5 truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${PIE_COLORS[i % PIE_COLORS.length]}"></span><span class="truncate">${d.label}</span></span>
+      <span class="font-semibold shrink-0">${(d.value / total * 100).toFixed(1)}%</span>
+    </div>
+  `).join('');
+  return `<div class="w-36 h-36 rounded-full mx-auto" style="background: conic-gradient(${stops})"></div><div class="mt-4">${legend}</div>`;
+}
+
+function renderElbowChart(elbow) {
+  const width = 560, height = 200;
+  const maxInertia = Math.max(...elbow.map((p) => p.inertia));
+  const stepX = width / (elbow.length - 1);
+  const points = elbow.map((p, i) => `${(i * stepX).toFixed(1)},${(height - 20 - (p.inertia / maxInertia) * (height - 40)).toFixed(1)}`).join(' ');
+  const dots = elbow.map((p, i) => {
+    const x = i * stepX, y = height - 20 - (p.inertia / maxInertia) * (height - 40);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#4d38ec"/><text x="${x.toFixed(1)}" y="${height - 4}" font-size="10" fill="#94a3b8" text-anchor="middle">${p.k}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${width} ${height}" class="w-full h-48"><polyline points="${points}" fill="none" stroke="#aca1ff" stroke-width="2"/>${dots}</svg>`;
+}
+
+let currentJob = null;
+let currentPage = 1;
+let currentSegmentFilter = '';
+
+function renderResult(job) {
+  currentJob = job;
+  document.getElementById('resultSection').classList.remove('hidden');
+  document.getElementById('resultMeta').textContent = `${job.sourceName} · ${fmtNum(job.rowCount)}명 · ${new Date(job.createdAt || Date.now()).toLocaleString('ko-KR')}`;
+  document.getElementById('currentK').textContent = job.k;
+  document.getElementById('elbowChart').innerHTML = renderElbowChart(job.elbow);
+  document.getElementById('segmentPie').innerHTML = renderPie(job.profiles.map((p) => ({ label: p.label, value: p.size })));
+
+  document.getElementById('profileCards').innerHTML = job.profiles.map((p, i) => `
+    <div class="bg-white rounded-2xl border border-slate-100 p-5">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="w-3 h-3 rounded-full" style="background:${PIE_COLORS[i % PIE_COLORS.length]}"></span>
+        <p class="font-bold">${p.label}</p>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">${fmtNum(p.size)}명 · 전체의 ${p.share}%</p>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div><p class="text-slate-400">평균 소득</p><p class="font-semibold">${fmtWon(p.avgIncome)}</p></div>
+        <div><p class="text-slate-400">평균 총지출</p><p class="font-semibold">${fmtWon(p.avgTotalSpend)}</p></div>
+        <div><p class="text-slate-400">평균 최근방문(일)</p><p class="font-semibold">${p.avgRecency}일</p></div>
+        <div><p class="text-slate-400">평균 나이</p><p class="font-semibold">${p.avgAge}세</p></div>
+      </div>
+    </div>
+  `).join('');
+
+  const filterSelect = document.getElementById('segmentFilter');
+  filterSelect.innerHTML = '<option value="">전체 세그먼트</option>' +
+    job.profiles.map((p) => `<option value="${p.segment}">${p.label}</option>`).join('');
+
+  currentPage = 1;
+  currentSegmentFilter = '';
+  loadMembers();
+}
+
+async function loadMembers() {
+  if (!currentJob) return;
+  const params = new URLSearchParams({ page: currentPage });
+  if (currentSegmentFilter !== '') params.set('segment', currentSegmentFilter);
+  const res = await fetch(`/api/segments/${currentJob.id}?${params.toString()}`);
+  if (!res.ok) return;
+  const data = await res.json();
+  const profileByIndex = {};
+  currentJob.profiles.forEach((p) => { profileByIndex[p.segment] = p.label; });
+
+  document.getElementById('memberRows').innerHTML = data.members.map((m) => `
+    <tr class="border-b border-slate-50 hover:bg-slate-50">
+      <td class="px-3 py-2.5">${m.customer_ref}</td>
+      <td class="px-3 py-2.5"><span class="text-xs font-semibold text-brand-600">${profileByIndex[m.segment] || ('세그먼트 ' + m.segment)}</span></td>
+      <td class="px-3 py-2.5 text-right">${fmtWon(m.income)}</td>
+      <td class="px-3 py-2.5 text-right">${fmtWon(m.total_spend)}</td>
+      <td class="px-3 py-2.5 text-right">${m.age}</td>
+      <td class="px-3 py-2.5">${m.education}</td>
+      <td class="px-3 py-2.5">${m.marital_status}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="7" class="text-center text-slate-400 py-8">데이터가 없습니다.</td></tr>';
+
+  const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize));
+  document.getElementById('pageInfo').textContent = `${data.page} / ${totalPages} 페이지 (총 ${fmtNum(data.total)}명)`;
+  document.getElementById('prevPageBtn').disabled = data.page <= 1;
+  document.getElementById('nextPageBtn').disabled = data.page >= totalPages;
+}
+
+document.getElementById('segmentFilter').addEventListener('change', (e) => {
+  currentSegmentFilter = e.target.value;
+  currentPage = 1;
+  loadMembers();
+});
+document.getElementById('prevPageBtn').addEventListener('click', () => { if (currentPage > 1) { currentPage--; loadMembers(); } });
+document.getElementById('nextPageBtn').addEventListener('click', () => { currentPage++; loadMembers(); });
+
+function showError(message) {
+  const el = document.getElementById('jobError');
+  el.textContent = message;
+  el.classList.remove('hidden');
+}
+
+document.getElementById('sampleBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('sampleBtn');
+  const k = document.getElementById('kSelectSample').value;
+  document.getElementById('jobError').classList.add('hidden');
+  btn.disabled = true;
+  btn.textContent = '분석 중... (수 초 소요될 수 있습니다)';
+  try {
+    const res = await fetch('/api/segments/sample', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ k }),
+    });
+    const job = await res.json();
+    if (!res.ok) throw new Error(job.error || '분석에 실패했습니다.');
+    renderResult(job);
+    loadJobList();
+    document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '샘플 데이터로 체험하기';
+  }
+});
+
+document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fileInput = document.getElementById('csvFile');
+  const k = document.getElementById('kSelectUpload').value;
+  if (!fileInput.files.length) return;
+  document.getElementById('jobError').classList.add('hidden');
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = '분석 중... (수 초 소요될 수 있습니다)';
+
+  const formData = new FormData();
+  formData.append('file', fileInput.files[0]);
+  formData.append('k', k);
+
+  try {
+    const res = await fetch('/api/segments/upload', { method: 'POST', body: formData });
+    const job = await res.json();
+    if (!res.ok) throw new Error(job.error || '분석에 실패했습니다.');
+    renderResult(job);
+    loadJobList();
+    document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '분석 시작';
+  }
+});
+
+async function loadJobList() {
+  const listEl = document.getElementById('jobList');
+  try {
+    const res = await fetch('/api/segments');
+    const jobs = await res.json();
+    if (!res.ok) throw new Error(jobs.error || '불러오기 실패');
+    if (!jobs.length) {
+      listEl.innerHTML = '<p class="px-5 py-8 text-sm text-slate-400 text-center">아직 분석 기록이 없습니다.</p>';
+      return;
+    }
+    listEl.innerHTML = jobs.map((j) => `
+      <div class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+        <button class="job-open text-left" data-id="${j.id}">
+          <p class="font-semibold text-sm">${j.source_name}</p>
+          <p class="text-xs text-slate-400 mt-1">${fmtNum(j.row_count)}명 · k=${j.k} · ${new Date(j.created_at).toLocaleString('ko-KR')}</p>
+        </button>
+        <button class="job-delete text-xs text-slate-400 hover:text-rose-500 font-semibold" data-id="${j.id}">삭제</button>
+      </div>
+    `).join('');
+    listEl.querySelectorAll('.job-open').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const res = await fetch(`/api/segments/${btn.dataset.id}`);
+        const job = await res.json();
+        if (res.ok) { renderResult(job); document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' }); }
+      });
+    });
+    listEl.querySelectorAll('.job-delete').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('이 분석 기록을 삭제할까요?')) return;
+        await fetch(`/api/segments/${btn.dataset.id}`, { method: 'DELETE' });
+        loadJobList();
+      });
+    });
+  } catch (err) {
+    listEl.innerHTML = `<p class="px-5 py-8 text-sm text-rose-500 text-center">${err.message}</p>`;
+  }
+}
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await fetch('/api/logout', { method: 'POST' });
+  window.location.href = '/login.html';
+});
+
+(async function init() {
+  const res = await fetch('/api/me');
+  if (!res.ok) { window.location.href = '/login.html'; return; }
+  const user = await res.json();
+  document.getElementById('userGreeting').textContent = user.name + '님';
+  loadJobList();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>로그인 | Apollo Ad</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50: '#f2f1ff', 100: '#e6e4ff', 200: '#cfc9ff', 300: '#aca1ff',
+            400: '#8f7dff', 500: '#6f56fb', 600: '#4d38ec', 700: '#3f2cc9',
+            800: '#33259e', 900: '#221a66'
+          },
+          ink: { 900: '#0d0e26' }
+        },
+        fontFamily: { sans: ['Pretendard', 'Noto Sans KR', 'sans-serif'] }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Pretendard', 'Noto Sans KR', sans-serif; }
+  .fb-banner { background: radial-gradient(120% 120% at 15% 10%, #4267ff 0%, #0b3fd6 45%, #041c73 100%); }
+  .input-underline { border: none; border-bottom: 1.5px solid #e2e8f0; border-radius: 0; }
+  .input-underline:focus { outline: none; border-bottom-color: #4d38ec; }
+  .input-underline.error { border-bottom-color: #ef4444; background: #fef2f2; }
+</style>
+</head>
+<body class="text-ink-900 antialiased">
+
+<div class="min-h-screen flex flex-col md:flex-row">
+  <!-- ===================== LEFT: FACEBOOK-THEMED REFERENCE BANNER ===================== -->
+  <div class="hidden md:flex md:w-1/2 relative fb-banner text-white overflow-hidden">
+    <a href="/" class="absolute top-8 left-8 flex items-center gap-2 z-10">
+      <svg width="26" height="26" viewBox="0 0 30 30" fill="none">
+        <circle cx="15" cy="15" r="13" stroke="#ffffff" stroke-width="2"/>
+        <ellipse cx="15" cy="15" rx="13" ry="5.5" stroke="#c9d2ff" stroke-width="1.6"/>
+        <circle cx="15" cy="15" r="3" fill="#ffffff"/>
+      </svg>
+      <span class="text-lg font-extrabold tracking-tight">Apollo Ad</span>
+    </a>
+
+    <!-- Facebook mark watermark -->
+    <svg class="absolute -right-16 -top-16 opacity-10" width="420" height="420" viewBox="0 0 24 24" fill="white">
+      <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.91h-2.34V22c4.78-.79 8.44-4.94 8.44-9.94z"/>
+    </svg>
+
+    <button class="absolute right-8 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center backdrop-blur">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg>
+    </button>
+
+    <div class="mt-auto p-14 pb-16 relative z-10">
+      <div class="flex items-center gap-2 mb-10">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="white">
+          <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.91h-2.34V22c4.78-.79 8.44-4.94 8.44-9.94z"/>
+        </svg>
+        <span class="text-2xl font-extrabold tracking-tight">facebook</span>
+        <span class="text-sm text-white/70 font-medium ml-1">광고 계정 연동 사례</span>
+      </div>
+
+      <div class="flex gap-1.5 mb-8">
+        <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+      </div>
+
+      <p class="text-2xl leading-relaxed font-medium">
+        " 기존에는 Meta 광고 리포트를 만드는 데만<br/>
+        하루가 꼬박 걸렸는데, Apollo Ad 도입 후 30분으로<br/>
+        단축되어 전략 수립에 더 많은 시간을 투자할 수<br/>
+        있게 되었습니다. "
+      </p>
+
+      <div class="mt-10 flex items-center justify-between">
+        <div>
+          <p class="font-bold">박서연 <span class="font-normal text-white/70 text-sm ml-1">그로스마케팅랩, 퍼포먼스 마케터</span></p>
+        </div>
+        <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center">
+          <svg width="16" height="16" viewBox="0 0 30 30" fill="none">
+            <circle cx="15" cy="15" r="13" stroke="#ffffff" stroke-width="2"/>
+            <ellipse cx="15" cy="15" rx="13" ry="5.5" stroke="#ffffff" stroke-width="1.6"/>
+            <circle cx="15" cy="15" r="3" fill="#ffffff"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== RIGHT: LOGIN FORM ===================== -->
+  <div class="w-full md:w-1/2 flex items-center justify-center px-6 py-14">
+    <div class="w-full max-w-md">
+      <div class="flex items-center justify-between mb-8">
+        <h1 class="text-2xl font-extrabold">로그인</h1>
+        <button type="button" class="flex items-center gap-1 text-sm text-slate-500 font-medium">
+          한국어
+          <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path d="M5.5 7.5l4.5 5 4.5-5z"/></svg>
+        </button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="mb-1">
+          <input id="email" name="email" type="email" placeholder="이메일"
+            class="input-underline w-full px-1 py-3 text-sm bg-slate-50/60"/>
+          <p id="emailError" class="hidden mt-1.5 text-xs font-semibold text-rose-500">필수 항목입니다.</p>
+        </div>
+
+        <div class="mt-5 relative">
+          <input id="password" name="password" type="password" placeholder="비밀번호"
+            class="input-underline w-full px-1 py-3 pr-9 text-sm bg-slate-50/60"/>
+          <button type="button" data-toggle="password" class="absolute right-1 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+            <svg class="w-5 h-5 eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="w-5 h-5 eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17.94 17.94A10.94 10.94 0 0112 19c-7 0-11-7-11-7a21.6 21.6 0 015.06-6.06M9.9 4.24A10.4 10.4 0 0112 4c7 0 11 7 11 7a21.7 21.7 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><path stroke-linecap="round" d="M1 1l22 22"/></svg>
+          </button>
+          <p id="passwordError" class="hidden mt-1.5 text-xs font-semibold text-rose-500">필수 항목입니다.</p>
+        </div>
+
+        <div class="mt-5 flex items-center justify-between text-sm">
+          <label class="flex items-center gap-2 text-slate-600">
+            <input type="checkbox" class="accent-brand-600 w-4 h-4">로그인 상태 유지
+          </label>
+          <a href="#" class="text-slate-500 hover:text-brand-600">비밀번호 찾기</a>
+        </div>
+
+        <p id="formError" class="hidden mt-4 text-sm font-semibold text-rose-500 text-center"></p>
+
+        <button type="submit" class="mt-6 w-full bg-brand-600 text-white font-bold py-3.5 rounded-lg hover:bg-brand-700 transition">
+          로그인
+        </button>
+      </form>
+
+      <div class="flex items-center gap-3 my-7">
+        <div class="h-px bg-slate-200 flex-1"></div>
+        <span class="text-xs text-slate-400">혹은</span>
+        <div class="h-px bg-slate-200 flex-1"></div>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <button type="button" data-social="Google" class="social-btn flex items-center justify-center gap-2.5 border border-slate-200 rounded-lg py-3 text-sm font-semibold hover:bg-slate-50 transition">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 01-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.98v2.33A9 9 0 009 18z"/><path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 013.68 9c0-.59.1-1.17.27-1.7V4.97H.98A9 9 0 000 9c0 1.45.35 2.83.98 4.03l2.97-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.51.46 3.44 1.35l2.58-2.58A8.6 8.6 0 009 0 9 9 0 00.98 4.97l2.97 2.33C4.66 5.17 6.65 3.58 9 3.58z"/></svg>
+          Google로 로그인
+        </button>
+        <button type="button" data-social="Facebook" class="social-btn flex items-center justify-center gap-2.5 border border-slate-200 rounded-lg py-3 text-sm font-semibold hover:bg-slate-50 transition">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#1877F2"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.91h-2.34V22c4.78-.79 8.44-4.94 8.44-9.94z"/></svg>
+          Facebook으로 로그인
+        </button>
+        <button type="button" data-social="Apple" class="social-btn flex items-center justify-center gap-2.5 border border-slate-200 rounded-lg py-3 text-sm font-semibold hover:bg-slate-50 transition">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#111"><path d="M16.36 1c.1 1.03-.29 2.05-.93 2.8-.66.76-1.75 1.36-2.8 1.28-.12-1 .34-2.06.96-2.75C14.28 1.5 15.4.94 16.36 1zM20.7 17.24c-.39.9-.85 1.75-1.44 2.55-.8 1.09-1.63 2.18-2.94 2.2-1.28.03-1.7-.77-3.15-.77-1.46 0-1.92.75-3.14.8-1.26.05-2.21-1.18-3.02-2.26-1.65-2.22-2.92-6.28-1.22-9.02.84-1.36 2.35-2.22 3.98-2.24 1.24-.02 2.4.83 3.15.83.75 0 2.16-1.03 3.64-.88.62.03 2.36.25 3.48 1.87-.09.06-2.08 1.21-2.06 3.62.02 2.87 2.52 3.82 2.55 3.83 0 .02-.4 1.37-.83 2.47z"/></svg>
+          Apple로 로그인
+        </button>
+        <button type="button" data-social="SSO" class="social-btn flex items-center justify-center gap-2.5 border border-slate-200 rounded-lg py-3 text-sm font-semibold hover:bg-slate-50 transition text-slate-600">
+          SSO로 로그인
+        </button>
+      </div>
+
+      <p class="mt-8 text-sm text-center text-slate-500">
+        아직 회원이 아니신가요?
+        <a href="/signup.html" class="text-brand-600 font-semibold hover:underline">회원가입</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('[data-toggle="password"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = btn.previousElementSibling;
+      const open = btn.querySelector('.eye-open');
+      const closed = btn.querySelector('.eye-closed');
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      open.classList.toggle('hidden', !showing);
+      closed.classList.toggle('hidden', showing);
+    });
+  });
+
+  document.querySelectorAll('.social-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      alert(btn.dataset.social + ' 로그인은 추후 지원 예정입니다.');
+    });
+  });
+
+  const form = document.getElementById('loginForm');
+  const emailInput = document.getElementById('email');
+  const passwordInput = document.getElementById('password');
+  const emailError = document.getElementById('emailError');
+  const passwordError = document.getElementById('passwordError');
+  const formError = document.getElementById('formError');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let valid = true;
+    [ [emailInput, emailError], [passwordInput, passwordError] ].forEach(([input, err]) => {
+      const empty = !input.value.trim();
+      input.classList.toggle('error', empty);
+      err.classList.toggle('hidden', !empty);
+      if (empty) valid = false;
+    });
+    if (!valid) return;
+
+    formError.classList.add('hidden');
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = '로그인 중...';
+
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailInput.value.trim(), password: passwordInput.value }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || '로그인에 실패했습니다.');
+      window.location.href = '/dashboard.html';
+    } catch (err) {
+      formError.textContent = err.message;
+      formError.classList.remove('hidden');
+      btn.disabled = false;
+      btn.textContent = '로그인';
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>대시보드 | Apollo Ad</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50: '#f2f1ff', 100: '#e6e4ff', 200: '#cfc9ff', 300: '#aca1ff',
+            400: '#8f7dff', 500: '#6f56fb', 600: '#4d38ec', 700: '#3f2cc9',
+            800: '#33259e', 900: '#221a66'
+          },
+          ink: { 900: '#0d0e26' }
+        },
+        fontFamily: { sans: ['Pretendard', 'Noto Sans KR', 'sans-serif'] },
+        boxShadow: { soft: '0 20px 60px -20px rgba(77,56,236,0.35)' }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Pretendard', 'Noto Sans KR', sans-serif; }
+</style>
+</head>
+<body class="text-ink-900 antialiased bg-slate-50 min-h-screen">
+
+<header class="bg-white border-b border-slate-100">
+  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+    <a href="/dashboard.html" class="flex items-center gap-2">
+      <svg width="26" height="26" viewBox="0 0 30 30" fill="none">
+        <circle cx="15" cy="15" r="13" stroke="#4d38ec" stroke-width="2"/>
+        <ellipse cx="15" cy="15" rx="13" ry="5.5" stroke="#8f7dff" stroke-width="1.6"/>
+        <circle cx="15" cy="15" r="3" fill="#4d38ec"/>
+      </svg>
+      <span class="text-lg font-extrabold tracking-tight">Apollo <span class="text-brand-600">Ad</span></span>
+    </a>
+    <nav class="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-600">
+      <a href="/dashboard.html" class="text-ink-900 font-semibold">대시보드</a>
+      <a href="#campaigns">캠페인 관리</a>
+      <a href="/insights.html">성과 리포트</a>
+      <a href="/segments.html">AI 세그먼트</a>
+      <a href="/content.html">AI 콘텐츠 추천</a>
+      <a href="/ad-accounts.html">광고 채널 연동</a>
+      <a href="/">랜딩 페이지</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <span id="userGreeting" class="text-sm text-slate-500"></span>
+      <button id="logoutBtn" class="text-sm font-semibold border border-slate-300 rounded-lg px-4 py-2 hover:border-brand-500 hover:text-brand-600 transition">로그아웃</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-6 py-10">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 id="welcomeTitle" class="text-2xl font-extrabold">안녕하세요 ✦</h1>
+      <p class="text-slate-500 mt-1 text-sm">오늘도 Apollo Ad와 함께 캠페인 성과를 관리해보세요.</p>
+    </div>
+    <button id="newCampaignBtn" class="bg-brand-600 text-white font-semibold px-5 py-3 rounded-xl shadow-soft hover:bg-brand-700 transition">
+      + 새 캠페인 만들기
+    </button>
+  </div>
+
+  <!-- quick stats -->
+  <div class="mt-8 grid sm:grid-cols-3 gap-4">
+    <div class="bg-white rounded-2xl border border-slate-100 p-5">
+      <p class="text-xs font-semibold text-slate-400">등록된 캠페인</p>
+      <p id="campaignCount" class="mt-2 text-2xl font-extrabold">-</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-100 p-5">
+      <p class="text-xs font-semibold text-slate-400">이번 달 집행 예산</p>
+      <p class="mt-2 text-2xl font-extrabold">₩350,000</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-100 p-5">
+      <p class="text-xs font-semibold text-slate-400">평균 CTR</p>
+      <p class="mt-2 text-2xl font-extrabold text-brand-600">4.8%</p>
+    </div>
+  </div>
+
+  <!-- campaigns list -->
+  <div id="campaigns" class="mt-10">
+    <h2 class="text-lg font-bold mb-4">최근 캠페인</h2>
+    <div id="campaignList" class="bg-white rounded-2xl border border-slate-100 divide-y divide-slate-100">
+      <p class="px-5 py-8 text-sm text-slate-400 text-center">불러오는 중...</p>
+    </div>
+  </div>
+</main>
+
+<script>
+  const STATUS_LABEL = {
+    draft: { text: '임시저장', cls: 'bg-amber-50 text-amber-600' },
+    pending_review: { text: '검토 대기중', cls: 'bg-emerald-50 text-emerald-600' },
+  };
+
+  async function loadCampaigns() {
+    const listEl = document.getElementById('campaignList');
+    try {
+      const res = await fetch('/api/campaigns');
+      if (!res.ok) throw new Error('failed');
+      const campaigns = await res.json();
+      document.getElementById('campaignCount').textContent = campaigns.length;
+
+      if (!campaigns.length) {
+        listEl.innerHTML = '<p class="px-5 py-10 text-sm text-slate-400 text-center">아직 생성한 캠페인이 없습니다. "+ 새 캠페인 만들기"로 시작해보세요.</p>';
+        return;
+      }
+
+      listEl.innerHTML = campaigns.map((c) => {
+        const status = STATUS_LABEL[c.status] || STATUS_LABEL.draft;
+        const updated = new Date(c.updated_at).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        return `
+          <button class="campaign-row w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition text-left"
+            data-id="${c.id}" data-step="${c.current_step}">
+            <div>
+              <p class="font-semibold">${c.name}</p>
+              <p class="text-xs text-slate-400 mt-1">최근 수정: ${updated} · ${c.current_step}단계까지 진행</p>
+            </div>
+            <span class="text-xs font-semibold ${status.cls} rounded-full px-3 py-1">${status.text}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.campaign-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          window.location.href = '/campaign-new.html?id=' + row.dataset.id + '&step=' + row.dataset.step;
+        });
+      });
+    } catch (err) {
+      listEl.innerHTML = '<p class="px-5 py-10 text-sm text-rose-500 text-center">캠페인 목록을 불러오지 못했습니다.</p>';
+    }
+  }
+
+  fetch('/api/me').then((res) => {
+    if (!res.ok) { window.location.href = '/login.html'; return; }
+    return res.json();
+  }).then((user) => {
+    if (!user) return;
+    document.getElementById('userGreeting').textContent = user.name + '님';
+    document.getElementById('welcomeTitle').textContent = user.name + '님, 안녕하세요 ✦';
+    loadCampaigns();
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/login.html';
+  });
+
+  document.getElementById('newCampaignBtn').addEventListener('click', async () => {
+    const name = prompt('캠페인 이름을 입력해주세요.', '새 캠페인');
+    if (!name) return;
+    const btn = document.getElementById('newCampaignBtn');
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/campaigns', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+      const campaign = await res.json();
+      if (!res.ok) throw new Error(campaign.error || '캠페인 생성에 실패했습니다.');
+      window.location.href = '/campaign-new.html?id=' + campaign.id + '&step=1';
+    } catch (err) {
+      alert(err.message);
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
